@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<!-- MUTLU-ZIKIR-APP -->
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mutlu Zikir</title>
+<script>
+/* GitHub OTA yükleyici: indirilmiş daha yeni sürüm varsa onu çalıştırır. */
+(function(){
+  var V='2.0.0';
+  function cmp(a,b){var x=String(a).split('.'),y=String(b).split('.');for(var i=0;i<4;i++){var p=+x[i]||0,q=+y[i]||0;if(p!==q)return p>q?1:-1;}return 0;}
+  try{
+    if(window.__otaDone) return;
+    var raw=localStorage.getItem('mutluZikir_ota'); if(!raw) return;
+    var o=JSON.parse(raw);
+    if(!o||!o.html||!o.version||cmp(o.version,V)<=0) return;
+    o.tries=(o.tries||0)+1;
+    if(o.tries>3){localStorage.removeItem('mutluZikir_ota');return;}
+    localStorage.setItem('mutluZikir_ota',JSON.stringify(o));
+    window.__otaDone=true;
+    document.open();document.write(o.html);document.close();
+  }catch(e){}
+})();
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#0a5c3a;--primary-dark:#064028;--gold:#d4af37;--gold-light:#f0d875;--bg:#f4f7f5;--card:#fff;--text:#1a2e1a;--muted:#5a6a5a;--success:#2e7d32;--danger:#c62828;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Poppins',system-ui,sans-serif;background:linear-gradient(180deg,#e8f5e9 0%,var(--bg) 100%);color:var(--text);min-height:100vh;padding-bottom:70px;overflow-x:hidden;}
+header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:12px 16px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.2);position:sticky;top:0;z-index:100;}
+header h1{font-size:1.4rem;font-weight:700;letter-spacing:.5px;}
+header .subtitle{font-size:.75rem;opacity:.9;margin-top:2px;}
+.screen{display:none;padding:16px;max-width:500px;margin:0 auto;}
+.screen.active{display:block;}
+.counter-screen{text-align:center;padding-top:10px;}
+.zikir-display{background:#fff;border-radius:20px;padding:20px 15px;margin:12px 0;box-shadow:0 4px 20px rgba(0,0,0,.08);min-height:170px;display:flex;flex-direction:column;justify-content:center;}
+.arabic{font-family:'Amiri',serif;font-size:2.2rem;line-height:1.4;color:var(--primary);direction:rtl;margin-bottom:8px;}
+.turkish{font-size:1.1rem;font-weight:600;color:var(--primary-dark);margin-bottom:6px;}
+.meaning{font-size:.85rem;color:var(--muted);line-height:1.4;}
+.count-display{font-size:5.5rem;font-weight:700;color:var(--primary);line-height:1;margin:8px 0;text-shadow:0 2px 4px rgba(0,0,0,.1);}
+.count-display.pop{animation:pop .15s ease;}
+@keyframes pop{50%{transform:scale(1.07);}}
+.target-info{font-size:.9rem;color:var(--muted);margin-bottom:10px;}
+.today-line{font-size:.8rem;color:var(--muted);margin:4px 0 8px;}
+.today-line b{color:var(--primary);}
+.progress-bar{height:8px;background:#e0e0e0;border-radius:4px;margin:8px 0 14px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--primary));width:0%;transition:width .3s;}
+.progress-bar.thin{height:5px;margin:2px 0 12px;}
+.tap-area{background:linear-gradient(135deg,var(--primary),#0d7a4d);color:#fff;border-radius:50%;width:220px;height:220px;margin:12px auto;display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:600;box-shadow:0 8px 25px rgba(10,92,58,.4);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:transform .1s;border:6px solid var(--gold);outline:none;}
+.tap-area:active{transform:scale(.96);}
+.tesbih-container{display:flex;justify-content:center;gap:8px;margin:12px 0;flex-wrap:wrap;}
+.tesbih{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#d4af37,#8b6914);box-shadow:0 4px 8px rgba(0,0,0,.3),inset -2px -2px 4px rgba(0,0,0,.2);position:relative;cursor:pointer;}
+.tesbih::after{content:'';position:absolute;top:8px;left:8px;width:11px;height:11px;background:rgba(255,255,255,.4);border-radius:50%;}
+.tesbih.anim1{animation:bounce .5s ease;}.tesbih.anim2{animation:rotate .6s ease;}.tesbih.anim3{animation:pulse .4s ease;}.tesbih.anim4{animation:slide .5s ease;}.tesbih.anim5{animation:glow .7s ease;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+@keyframes rotate{0%{transform:rotate(0);}100%{transform:rotate(360deg);}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.15);}}
+@keyframes slide{0%{transform:translateX(0);}50%{transform:translateX(8px);}100%{transform:translateX(0);}}
+@keyframes glow{0%,100%{box-shadow:0 4px 8px rgba(0,0,0,.3);}50%{box-shadow:0 0 20px #d4af37;}}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0;}
+.btn{background:#fff;border:2px solid var(--primary);color:var(--primary);padding:9px 16px;border-radius:25px;font-weight:600;cursor:pointer;font-size:.88rem;font-family:inherit;}
+.btn.primary{background:var(--primary);color:#fff;}
+.btn.danger{border-color:var(--danger);color:var(--danger);}
+.btn:active{opacity:.8;}
+.btn.sm{padding:6px 12px;font-size:.78rem;}
+.search-box{width:100%;padding:12px 16px;border:2px solid #ddd;border-radius:25px;font-size:1rem;margin-bottom:15px;font-family:inherit;}
+.category-tabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:15px;padding-bottom:5px;}
+.cat-tab{background:#fff;border:1px solid #ddd;padding:6px 14px;border-radius:20px;white-space:nowrap;font-size:.8rem;cursor:pointer;font-family:inherit;}
+.cat-tab.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+.zikir-item{background:#fff;border-radius:12px;padding:12px 15px;margin-bottom:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.zikir-item:active{background:#f0f8f0;}
+.zikir-item .ar{font-family:'Amiri',serif;font-size:1.3rem;color:var(--primary);}
+.zikir-item .tr{font-size:.85rem;color:var(--muted);}
+.zikir-item .side{text-align:right;color:var(--gold);font-weight:600;white-space:nowrap;}
+.zikir-item .side small{display:block;color:var(--muted);font-weight:400;font-size:.68rem;}
+.add-form{background:#fff;padding:16px;border-radius:12px;margin-bottom:15px;}
+.add-form input,.add-form textarea,.add-form select{width:100%;padding:10px;margin-bottom:10px;border:1px solid #ddd;border-radius:8px;font-family:inherit;}
+.prayer-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:15px;box-shadow:0 4px 15px rgba(0,0,0,.08);}
+.prayer-time{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;}
+.prayer-time.next{background:#e8f5e9;font-weight:600;color:var(--primary);border-radius:8px;padding:8px;}
+.countdown{font-size:1.3rem;font-weight:700;color:var(--primary);text-align:center;margin:10px 0;}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+.cal-day{text-align:center;padding:8px 2px;border-radius:8px;font-size:.8rem;cursor:default;}
+.cal-day.has{cursor:pointer;}
+.cal-day.l1{background:#e3f2e6;}.cal-day.l2{background:#b9e0c0;}.cal-day.l3{background:#7fc78d;color:#fff;}.cal-day.l4{background:#2e8b57;color:#fff;}
+.cal-day.today{outline:2px solid var(--primary);font-weight:700;}
+.cal-day.sel{box-shadow:0 0 0 2px var(--gold);}
+.cal-day.header{font-weight:600;color:var(--muted);}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.stat{background:#fff;border-radius:14px;padding:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);text-align:center;}
+.stat .n{font-size:1.6rem;font-weight:700;color:var(--primary);line-height:1.1;}
+.stat .l{font-size:.72rem;color:var(--muted);margin-top:3px;}
+.bars{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:8px;}
+.bar{flex:1;background:linear-gradient(180deg,var(--gold),var(--primary));border-radius:4px 4px 0 0;min-height:2px;position:relative;}
+.bar.today{outline:2px solid var(--gold-light);}
+.bar-labels{display:flex;gap:4px;font-size:.6rem;color:var(--muted);text-align:center;}
+.bar-labels span{flex:1;}
+.day-detail{font-size:.85rem;margin-top:12px;background:#f4f9f5;border-radius:10px;padding:10px;display:none;}
+.day-detail .row{display:flex;justify-content:space-between;padding:3px 0;}
+.namaz-guide{background:#fff;border-radius:12px;padding:15px;margin-bottom:12px;}
+.namaz-guide h3{color:var(--primary);margin-bottom:8px;}
+.namaz-guide ol{padding-left:20px;}
+.namaz-guide li{margin-bottom:6px;font-size:.9rem;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:8px 0 10px;box-shadow:0 -2px 15px rgba(0,0,0,.1);z-index:100;}
+.nav-btn{background:none;border:none;font-size:.68rem;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;flex:1;font-family:inherit;}
+.nav-btn.active{color:var(--primary);font-weight:600;}
+.nav-btn .icon{font-size:1.35rem;}
+.settings-group{background:#fff;border-radius:12px;padding:15px;margin-bottom:12px;}
+.settings-group label{display:block;margin:8px 0 6px;font-weight:500;font-size:.9rem;}
+.settings-group select,.settings-group input[type=text],.settings-group input[type=password],.settings-group input[type=file]{width:100%;padding:8px;border-radius:8px;border:1px solid #ddd;font-family:inherit;}
+.settings-group .hint{font-size:.74rem;color:var(--muted);margin-top:5px;line-height:1.4;}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--primary);color:#fff;padding:10px 20px;border-radius:25px;font-size:.9rem;opacity:0;transition:opacity .3s;z-index:400;pointer-events:none;max-width:90%;text-align:center;}
+.toast.show{opacity:1;}
+.toast.gold{background:linear-gradient(135deg,#b8891b,#d4af37);color:#2b1d00;font-weight:600;}
+#fx{position:fixed;left:0;top:0;pointer-events:none;z-index:300;}
+.update-banner{display:none;background:#fff8e1;border-bottom:2px solid var(--gold);padding:8px 12px;font-size:.82rem;text-align:center;position:sticky;top:60px;z-index:99;}
+.update-banner button{margin-left:8px;}
+/* AI */
+.ai-chat{background:#fff;border-radius:16px;height:62vh;display:flex;flex-direction:column;box-shadow:0 4px 15px rgba(0,0,0,.08);}
+.ai-messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;}
+.ai-msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:.9rem;line-height:1.45;white-space:pre-wrap;word-wrap:break-word;}
+.ai-msg.user{align-self:flex-end;background:var(--primary);color:#fff;}
+.ai-msg.bot{align-self:flex-start;background:#f0f0f0;color:var(--text);}
+.ai-chips{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;}
+.chip{background:#fff;border:1px solid var(--primary);color:var(--primary);border-radius:16px;padding:5px 11px;font-size:.76rem;cursor:pointer;font-family:inherit;}
+.chip:active{background:#e8f5e9;}
+.typing span{display:inline-block;width:6px;height:6px;margin:0 2px;background:#999;border-radius:50%;animation:blink 1s infinite;}
+.typing span:nth-child(2){animation-delay:.2s;}.typing span:nth-child(3){animation-delay:.4s;}
+@keyframes blink{0%,80%,100%{opacity:.2;}40%{opacity:1;}}
+.ai-input-area{display:flex;padding:10px;gap:8px;border-top:1px solid #eee;}
+.ai-input-area input{flex:1;padding:10px 14px;border:1px solid #ddd;border-radius:20px;font-family:inherit;}
+.ai-input-area button{background:var(--primary);color:#fff;border:none;border-radius:20px;padding:10px 16px;cursor:pointer;}
+@media (min-width:500px){.tap-area{width:260px;height:260px;}.count-display{font-size:6.5rem;}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header>
+  <h1>🕌 Mutlu Zikir</h1>
+  <div class="subtitle">Zikir, Salavat ve Dualar</div>
+</header>
+<div id="update-banner" class="update-banner"><span id="update-text"></span><button class="btn primary sm" onclick="location.reload()">Şimdi yenile</button></div>
+<div id="toast" class="toast"></div>
+
+<!-- Sayaç -->
+<div id="screen-home" class="screen active">
+  <div class="counter-screen">
+    <div class="zikir-display">
+      <div class="arabic" id="current-ar"></div>
+      <div class="turkish" id="current-tr"></div>
+      <div class="meaning" id="current-meaning"></div>
+    </div>
+    <div class="count-display" id="count">0</div>
+    <div class="target-info" id="target-info"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progress"></div></div>
+    <div class="today-line">Bugün: <b id="today-total">0</b> • En iyi gün: <b id="best-day">0</b> • Seri: <b id="streak">0</b> gün</div>
+    <div id="goal-wrap" style="display:none;"><div class="today-line" id="goal-text"></div><div class="progress-bar thin"><div class="progress-fill" id="goal-fill"></div></div></div>
+    <div class="tesbih-container" id="tesbih-container">
+      <div class="tesbih" data-anim="1"></div><div class="tesbih" data-anim="2"></div><div class="tesbih" data-anim="3"></div><div class="tesbih" data-anim="4"></div><div class="tesbih" data-anim="5"></div>
+    </div>
+    <div class="tap-area" id="tap-area" tabindex="0" role="button" aria-label="Zikir say">DOKUN<br>SAY</div>
+    <div class="controls">
+      <button class="btn" onclick="setTarget(33)">33</button>
+      <button class="btn" onclick="setTarget(99)">99</button>
+      <button class="btn" onclick="setTarget(100)">100</button>
+      <button class="btn" onclick="setTarget(0)">Sınırsız</button>
+    </div>
+    <div class="controls">
+      <button class="btn sm" onclick="undoCount()">↶ Geri al</button>
+      <button class="btn danger sm" onclick="resetCount()">Sayacı sıfırla</button>
+    </div>
+  </div>
+</div>
+
+<!-- Liste -->
+<div id="screen-zikirs" class="screen">
+  <input type="text" class="search-box" id="search" placeholder="Zikir ara..." oninput="filterZikirs()">
+  <div class="category-tabs" id="cat-tabs"></div>
+  <div id="zikir-list"></div>
+  <div class="add-form" id="add-form" style="display:none;">
+    <h3 style="margin-bottom:10px;color:var(--primary);">Yeni Zikir Ekle</h3>
+    <input type="text" id="new-ar" placeholder="Arapça (ör: سُبْحَانَ اللّٰهِ)">
+    <input type="text" id="new-tr" placeholder="Türkçe / Okunuş (ör: Sübhanallah)">
+    <textarea id="new-meaning" placeholder="Anlamı" rows="2"></textarea>
+    <select id="new-cat"><option>Tesbih</option><option>Salavat</option><option>Dua</option><option>Sure</option><option>Diğer</option></select>
+    <input type="number" id="new-count" placeholder="Varsayılan sayı (ör: 33)" value="33">
+    <button class="btn primary" style="width:100%;margin-top:5px;" onclick="addCustomZikir()">Ekle ve Kaydet</button>
+  </div>
+  <button class="btn" style="width:100%;margin-top:10px;" onclick="toggleAddForm()">+ Yeni Zikir Ekle</button>
+</div>
+
+<!-- Namaz -->
+<div id="screen-namaz" class="screen">
+  <div class="prayer-card">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+      <select id="city-select" onchange="refreshPrayerTimes()" style="flex:1;padding:8px;border-radius:8px;">
+        <option value="Aydin" selected>Aydın</option><option value="Istanbul">İstanbul</option><option value="Ankara">Ankara</option><option value="Izmir">İzmir</option><option value="Bursa">Bursa</option><option value="Antalya">Antalya</option><option value="Konya">Konya</option><option value="Adana">Adana</option><option value="Gaziantep">Gaziantep</option><option value="Denizli">Denizli</option><option value="Mugla">Muğla</option>
+      </select>
+      <button class="btn primary" onclick="useLocation()">Konumum</button>
+    </div>
+    <div id="location-info" style="font-size:.85rem;color:var(--muted);margin-bottom:10px;"></div>
+    <div class="countdown" id="countdown">Yükleniyor...</div>
+    <div id="prayer-times"></div>
+    <button class="btn" style="width:100%;margin-top:10px;" onclick="refreshPrayerTimes()">Yenile</button>
+  </div>
+  <div class="namaz-guide"><h3>Namaz Nasıl Kılınır?</h3><p style="font-size:.85rem;color:var(--muted);">Diyanet İşleri Başkanlığı usulüne göre özet bilgiler.</p></div>
+  <div id="namaz-guides"></div>
+</div>
+
+<!-- Kayıtlar -->
+<div id="screen-takvim" class="screen">
+  <div class="stat-grid">
+    <div class="stat"><div class="n" id="st-today">0</div><div class="l">Bugün</div></div>
+    <div class="stat"><div class="n" id="st-week">0</div><div class="l">Bu hafta</div></div>
+    <div class="stat"><div class="n" id="st-month">0</div><div class="l">Bu ay</div></div>
+    <div class="stat"><div class="n" id="st-all">0</div><div class="l">Toplam</div></div>
+    <div class="stat"><div class="n" id="st-best">0</div><div class="l" id="st-best-l">En iyi gün</div></div>
+    <div class="stat"><div class="n" id="st-streak">0</div><div class="l" id="st-streak-l">Seri (gün)</div></div>
+  </div>
+  <div class="prayer-card">
+    <h3 style="color:var(--primary);font-size:.95rem;">Son 14 gün</h3>
+    <div class="bars" id="bars"></div>
+    <div class="bar-labels" id="bar-labels"></div>
+  </div>
+  <div class="prayer-card">
+    <h3 style="color:var(--primary);font-size:.95rem;margin-bottom:8px;">Bugünün zikirleri</h3>
+    <div id="today-list" style="font-size:.88rem;"></div>
+  </div>
+  <div class="prayer-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;">
+      <button class="btn" onclick="changeMonth(-1)">‹</button>
+      <h3 id="cal-title" style="color:var(--primary);"></h3>
+      <button class="btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="calendar-grid" id="calendar"></div>
+    <div class="day-detail" id="day-detail"></div>
+    <div id="hijri-date" style="text-align:center;margin-top:15px;font-size:.9rem;color:var(--muted);"></div>
+  </div>
+</div>
+
+<!-- Bilgi & Ayarlar -->
+<div id="screen-info" class="screen">
+  <div class="settings-group">
+    <h3 style="margin-bottom:6px;color:var(--primary);">Ses, Titreşim, Efekt</h3>
+    <label>Zikir Sesi</label>
+    <select id="sound-type" onchange="saveSettings()"><option value="beep">Bip (Kısa)</option><option value="click">Tık</option><option value="chime">Çan</option><option value="soft">Yumuşak</option><option value="none">Sessiz</option></select>
+    <label>Titreşim</label>
+    <select id="vibrate" onchange="saveSettings()"><option value="on">Açık</option><option value="off">Kapalı</option></select>
+    <label>Kutlama efektleri (konfeti / havai fişek)</label>
+    <select id="fx-on" onchange="saveSettings()"><option value="on">Açık</option><option value="off">Kapalı</option></select>
+    <label>Günlük hedef</label>
+    <select id="daily-goal" onchange="saveSettings()"><option value="0">Yok</option><option value="100">100</option><option value="300">300</option><option value="500">500</option><option value="1000">1000</option><option value="2000">2000</option></select>
+  </div>
+  <div class="settings-group">
+    <h3 style="margin-bottom:6px;color:var(--primary);">Yapay Zekâ</h3>
+    <label>Mod</label>
+    <select id="ai-provider" onchange="saveSettings()"><option value="offline">Dahili (çevrimdışı)</option><option value="gemini">Gemini (çevrimiçi)</option><option value="claude">Claude (çevrimiçi)</option></select>
+    <label>API anahtarı</label>
+    <input type="password" id="ai-key" placeholder="Yalnızca bu cihazda saklanır" onchange="saveSettings()" autocomplete="off">
+    <label>Model (boşsa varsayılan)</label>
+    <input type="text" id="ai-model" placeholder="gemini-flash-latest / claude-haiku-5-5" onchange="saveSettings()">
+    <div class="hint">Çevrimiçi modda asistan sorularınızı seçtiğiniz yapay zekâya gönderir; sayaç/kayıt/namaz vakti gibi sorular yine uygulama içinde anında yanıtlanır. Anahtar yoksa veya hata olursa dahili bilgi tabanı devreye girer.</div>
+  </div>
+  <div class="settings-group">
+    <h3 style="margin-bottom:6px;color:var(--primary);">Güncelleme (GitHub)</h3>
+    <div style="font-size:.88rem;" id="ver-info"></div>
+    <label>Otomatik güncelleme</label>
+    <select id="auto-update" onchange="saveSettings()"><option value="on">Açık</option><option value="off">Kapalı</option></select>
+    <button class="btn primary" style="width:100%;margin-top:10px;" onclick="checkUpdate(true)">Güncellemeyi şimdi denetle</button>
+    <button class="btn" style="width:100%;margin-top:8px;" onclick="revertBuiltin()">Dosyadaki sürüme dön</button>
+    <div class="hint" id="upd-status"></div>
+  </div>
+  <div class="settings-group">
+    <h3 style="margin-bottom:10px;color:var(--primary);">Veri Yönetimi</h3>
+    <div class="hint" style="margin:0 0 8px;" id="data-info"></div>
+    <button class="btn" style="width:100%;margin-bottom:8px;" onclick="exportData()">Verileri Dışa Aktar (JSON)</button>
+    <label>Veri İçe Aktar</label>
+    <input type="file" id="import-file" accept=".json" onchange="importData(this)">
+    <button class="btn danger" style="width:100%;margin-top:10px;" onclick="resetAll()">Tüm Verileri Sıfırla</button>
+  </div>
+  <div class="namaz-guide">
+    <h3>Abdest Nasıl Alınır?</h3>
+    <ol><li>Niyet edilir.</li><li>Besmele çekilir.</li><li>Eller yıkanır (3 kez).</li><li>Ağız çalkalanır (3 kez).</li><li>Burun temizlenir (3 kez).</li><li>Yüz yıkanır (3 kez).</li><li>Sağ kol, sonra sol kol dirseklerle birlikte yıkanır (3 kez).</li><li>Baş mesh edilir.</li><li>Kulaklar mesh edilir.</li><li>Sağ ayak, sonra sol ayak topuklarla birlikte yıkanır (3 kez).</li></ol>
+  </div>
+  <div class="namaz-guide">
+    <h3>Faydalı Bilgiler</h3>
+    <p style="font-size:.9rem;line-height:1.5;">
+      • Zikir, Allah'ı anmak demektir. Kalp ve dil ile yapılır.<br>
+      • Az da olsa düzenli yapılan amel daha değerlidir.<br>
+      • Salavat getirmek, Peygamber Efendimiz'e (s.a.v.) olan sevgimizin göstergesidir.<br>
+      • Ayetel Kürsi, namazlardan sonra okunması tavsiye edilen önemli bir ayettir.<br>
+      • Tesbih: 33 Sübhanallah + 33 Elhamdülillah + 33 veya 34 Allahu Ekber yaygın bir uygulamadır.
+    </p>
+  </div>
+</div>
+
+<!-- Yapay Zeka -->
+<div id="screen-ai" class="screen">
+  <div class="ai-chat">
+    <div class="ai-messages" id="ai-messages"></div>
+    <div class="ai-input-area">
+      <input type="text" id="ai-input" placeholder="Soru sorun... (ör: Seyyidül istiğfar nedir?)" onkeypress="if(event.key==='Enter') sendAI()">
+      <button onclick="sendAI()">Gönder</button>
+    </div>
+  </div>
+  <p style="text-align:center;font-size:.75rem;color:var(--muted);margin-top:8px;" id="ai-mode-note"></p>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-btn active" data-s="home" onclick="showScreen('home')"><span class="icon">📿</span>Zikir</button>
+  <button class="nav-btn" data-s="zikirs" onclick="showScreen('zikirs')"><span class="icon">📋</span>Liste</button>
+  <button class="nav-btn" data-s="namaz" onclick="showScreen('namaz')"><span class="icon">🕌</span>Namaz</button>
+  <button class="nav-btn" data-s="takvim" onclick="showScreen('takvim')"><span class="icon">📊</span>Kayıt</button>
+  <button class="nav-btn" data-s="ai" onclick="showScreen('ai')"><span class="icon">🤖</span>AI</button>
+  <button class="nav-btn" data-s="info" onclick="showScreen('info')"><span class="icon">⚙️</span>Ayar</button>
+</div>
+
+<script>
+// ==================== SÜRÜM / GITHUB ====================
+const APP_VERSION = '2.0.0';
+const GH = {owner:'yusuf2010may-oss', repo:'mutlu-zikir-', file:'index.html', branches:['main','master']};
+
+// ==================== YARDIMCILAR ====================
+const $ = id => document.getElementById(id);
+const LS = {
+  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch(e){return false;}}
+};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function dayKey(d=new Date()){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fmtN(n){return Number(n||0).toLocaleString('tr-TR');}
+function cmpVer(a,b){const x=String(a).split('.'),y=String(b).split('.');for(let i=0;i<4;i++){const p=+x[i]||0,q=+y[i]||0;if(p!==q)return p>q?1:-1;}return 0;}
+function rnd(a,b){return a+Math.random()*(b-a);}
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function showToast(msg,gold){const t=$('toast');t.textContent=msg;t.className='toast show'+(gold?' gold':'');clearTimeout(showToast._t);showToast._t=setTimeout(()=>t.classList.remove('show'),gold?4000:2500);}
+
+// IndexedDB yedeği (localStorage temizlenirse geri yüklemek için)
+const IDBM = {
+  db:null,
+  open(){return new Promise(res=>{let done=false;const fin=v=>{if(!done){done=true;res(v);}};setTimeout(()=>fin(false),1500);try{const r=indexedDB.open('mutluZikir',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{this.db=r.result;fin(true);};r.onerror=()=>fin(false);}catch(e){fin(false);}});},
+  put(k,v){if(!this.db)return;try{this.db.transaction('kv','readwrite').objectStore('kv').put(v,k);}catch(e){}},
+  get(k){return new Promise(res=>{if(!this.db)return res(null);try{const q=this.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result==null?null:q.result);q.onerror=()=>res(null);}catch(e){res(null);}});},
+  clear(){if(!this.db)return;try{this.db.transaction('kv','readwrite').objectStore('kv').clear();}catch(e){}}
+};
+
+// ==================== VERİ ====================
+const defaultZikirs = [
+  {id:1, ar:"سُبْحَانَ اللّٰهِ", tr:"Sübhanallah", meaning:"Allah'ı noksan sıfatlardan tenzih ederim", cat:"Tesbih", def:33},
+  {id:2, ar:"الْحَمْدُ لِلّٰهِ", tr:"Elhamdülillah", meaning:"Hamd Allah'a mahsustur", cat:"Tesbih", def:33},
+  {id:3, ar:"اللّٰهُ أَكْبَرُ", tr:"Allahu Ekber", meaning:"Allah en büyüktür", cat:"Tesbih", def:34},
+  {id:4, ar:"لَا إِلٰهَ إِلَّا اللّٰهُ", tr:"La ilahe illallah", meaning:"Allah'tan başka ilah yoktur", cat:"Tesbih", def:100},
+  {id:5, ar:"أَسْتَغْفِرُ اللّٰهَ", tr:"Estağfirullah", meaning:"Allah'tan bağışlanma dilerim", cat:"Tesbih", def:100},
+  {id:6, ar:"سُبْحَانَ اللّٰهِ وَبِحَمْدِهِ", tr:"Sübhanallahi ve bihamdihi", meaning:"Allah'ı hamd ile tesbih ederim", cat:"Tesbih", def:100},
+  {id:7, ar:"سُبْحَانَ اللّٰهِ الْعَظِيمِ", tr:"Sübhanallahil Azim", meaning:"Yüce Allah'ı tesbih ederim", cat:"Tesbih", def:33},
+  {id:8, ar:"لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللّٰهِ", tr:"La havle ve la kuvvete illa billah", meaning:"Güç ve kuvvet ancak Allah'tandır", cat:"Tesbih", def:100},
+  {id:9, ar:"حَسْبُنَا اللّٰهُ وَنِعْمَ الْوَكِيلُ", tr:"Hasbunallahu ve ni'mel vekil", meaning:"Allah bize yeter, O ne güzel vekildir", cat:"Tesbih", def:100},
+  {id:10, ar:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ", tr:"Allahümme salli ala Muhammed", meaning:"Allah'ım, Muhammed'e salat eyle", cat:"Salavat", def:100},
+  {id:11, ar:"اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ", tr:"Allahümme salli ala Muhammedin ve ala ali Muhammed", meaning:"Allah'ım, Muhammed'e ve ailesine salat eyle", cat:"Salavat", def:100},
+  {id:12, ar:"اللَّهُمَّ بَارِكْ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ", tr:"Allahümme barik ala Muhammedin ve ala ali Muhammed", meaning:"Allah'ım, Muhammed'e ve ailesine bereket ver", cat:"Salavat", def:100},
+  {id:13, ar:"رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ", tr:"Rabbena atina fid-dünya haseneten ve fil-ahireti haseneten ve kına azaben-nar", meaning:"Rabbimiz! Bize dünyada da ahirette de iyilik ver ve bizi ateş azabından koru", cat:"Dua", def:7},
+  {id:14, ar:"رَبِّ اغْفِرْ لِي", tr:"Rabbiğfir li", meaning:"Rabbim, beni bağışla", cat:"Dua", def:100},
+  {id:15, ar:"يَا حَيُّ يَا قَيُّومُ", tr:"Ya Hayyu Ya Kayyum", meaning:"Ey Diri, Ey Her Şeyi Ayakta Tutan", cat:"Dua", def:100},
+  {id:16, ar:"اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ", tr:"Allahümme inni es'elükel afve vel afiye", meaning:"Allah'ım, senden af ve afiyet dilerim", cat:"Dua", def:3},
+  {id:17, ar:"بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِيمِ", tr:"Bismillahirrahmanirrahim", meaning:"Rahman ve Rahim olan Allah'ın adıyla", cat:"Dua", def:1},
+  {id:18, ar:"اللّٰهُ لَا إِلٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ", tr:"Ayetel Kürsi (başlangıç)", meaning:"Allah, O'ndan başka ilah yoktur. Diridir, Kayyum'dur...", cat:"Sure", def:1},
+  {id:19, ar:"قُلْ هُوَ اللّٰهُ أَحَدٌ", tr:"Kul hüvallahu ehad (İhlas)", meaning:"De ki: O Allah birdir...", cat:"Sure", def:3},
+  {id:20, ar:"قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ", tr:"Kul euzu birabbil felak", meaning:"De ki: Sabahın Rabbine sığınırım...", cat:"Sure", def:3},
+  {id:21, ar:"قُلْ أَعُوذُ بِرَبِّ النَّاسِ", tr:"Kul euzu birabbin nas", meaning:"De ki: İnsanların Rabbine sığınırım...", cat:"Sure", def:3},
+  {id:22, ar:"سُبْحَانَ اللّٰهِ وَالْحَمْدُ لِلّٰهِ وَلَا إِلٰهَ إِلَّا اللّٰهُ وَاللّٰهُ أَكْبَرُ", tr:"Sübhanallahi velhamdülillahi vela ilahe illallahu vallahu ekber", meaning:"Allah'ı tesbih ederim, hamd Allah'adır, Allah'tan başka ilah yoktur, Allah en büyüktür", cat:"Tesbih", def:100},
+  {id:23, ar:"لَا إِلٰهَ إِلَّا اللّٰهُ وَحْدَهُ لَا شَرِيكَ لَهُ", tr:"La ilahe illallahu vahdehu la şerike leh", meaning:"Allah'tan başka ilah yoktur, O tektir, ortağı yoktur", cat:"Tesbih", def:100},
+  {id:24, ar:"اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ", tr:"Allahümme entesselamü ve minkesselam", meaning:"Allah'ım! Sen selamın kaynağısın, selamet Sendendir", cat:"Dua", def:1},
+  {id:25, ar:"رَبِّ زِدْنِي عِلْمًا", tr:"Rabbi zidni ilma", meaning:"Rabbim, ilmimi artır", cat:"Dua", def:100},
+  {id:26, ar:"اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ", tr:"Allahümme inni euzu bike minel hemmi vel hazen", meaning:"Allah'ım, üzüntü ve kederden Sana sığınırım", cat:"Dua", def:3},
+  {id:27, ar:"يَا رَحْمَٰنُ يَا رَحِيمُ", tr:"Ya Rahman Ya Rahim", meaning:"Ey Rahman, Ey Rahim", cat:"Dua", def:100},
+  {id:28, ar:"اللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ", tr:"Allahümme salli ala seyyidina Muhammed", meaning:"Allah'ım, efendimiz Muhammed'e salat eyle", cat:"Salavat", def:100},
+  {id:29, ar:"أَسْتَغْفِرُ اللّٰهَ الْعَظِيمَ", tr:"Estağfirullahil azim", meaning:"Yüce Allah'tan bağışlanma dilerim", cat:"Tesbih", def:100},
+  {id:30, ar:"سُبْحَانَ اللّٰهِ عَدَدَ خَلْقِهِ", tr:"Sübhanallahi adede halkıhi", meaning:"Yarattıkları sayısınca Allah'ı tesbih ederim", cat:"Tesbih", def:33},
+  {id:31, ar:"اللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ", tr:"Allahümmeç'alni minet tevvabin", meaning:"Allah'ım, beni tövbe edenlerden eyle", cat:"Dua", def:7},
+  {id:32, ar:"رَبَّنَا تَقَبَّلْ مِنَّا", tr:"Rabbena tekabbel minna", meaning:"Rabbimiz, bizden kabul buyur", cat:"Dua", def:7},
+  {id:33, ar:"اللَّهُمَّ بَارِكْ لَنَا فِيمَا رَزَقْتَنَا", tr:"Allahümme barik lena fima razaktena", meaning:"Allah'ım, bize verdiğin rızıkta bereket ver", cat:"Dua", def:3},
+  {id:34, ar:"يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ", tr:"Ya mukallibel kulubi sebbit kalbi ala dinik", meaning:"Ey kalpleri çeviren! Kalbimi dinin üzere sabit kıl", cat:"Dua", def:3},
+  {id:35, ar:"اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", tr:"Allahümme inneke afuvvun tuhibbul afve fa'fu anni", meaning:"Allah'ım! Sen affedicisin, affetmeyi seversin, beni affet", cat:"Dua", def:3}
+];
+
+let zikirs = [], customZikirs = [];
+let currentZikir = null, count = 0, target = 33;
+let counters = {c:{}, t:{}, cur:null};      // her zikrin sayacı ve hedefi kalıcı
+let log = {};                                // 'YYYY-AA-GG': {t:toplam, z:{id:adet}}
+let rec = {bestDay:{d:'',n:0}, bestSession:{}, bestStreak:0, firedDay:'', goalDay:'', life:[]};
+let prefs = {fx:'on', auto:'on', provider:'offline', key:'', model:'', goal:0, lastCheck:0};
+let audioCtx = null, lifeTotal = 0, prevBestDay = 0, runBase = {}, runFired = {};
+let currentMonth = new Date().getMonth(), currentYear = new Date().getFullYear();
+let prayerData = null, prayerDay = '', locationCoords = null, activeCat = 'Tümü', lastPrayerNext = '', cdTimer = null;
+let selDay = '';
+
+function zById(id){return zikirs.find(z=>z.id===id);}
+function zName(id){const z=zById(id);return z?z.tr:'(silinmiş zikir)';}
+
+// ---- kayıt / yükleme ----
+let saveTimer = null;
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(flushSave,400);}
+function flushSave(){
+  clearTimeout(saveTimer);
+  LS.set('mutluZikir_log',log);
+  LS.set('mutluZikir_counters',counters);
+  LS.set('mutluZikir_records',rec);
+  LS.set('mutluZikir_custom',customZikirs);
+  const p=Object.assign({},prefs);
+  LS.set('mutluZikir_prefs',p);
+  IDBM.put('backup',{log,counters,rec,custom:customZikirs,prefs:p,settings:LS.get('mutluZikir_settings',{}),ts:Date.now()});
+}
+addEventListener('pagehide',flushSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushSave();else maybeAutoCheck();});
+
+function applyBackup(b){
+  log=b.log||{};counters=b.counters||counters;rec=Object.assign(rec,b.rec||{});customZikirs=b.custom||[];
+  prefs=Object.assign(prefs,b.prefs||{});
+  if(b.settings)LS.set('mutluZikir_settings',b.settings);
+}
+
+async function loadData(){
+  await IDBM.open();
+  const hasLog = localStorage.getItem('mutluZikir_log')!==null;
+  if(hasLog){
+    log=LS.get('mutluZikir_log',{});
+    counters=LS.get('mutluZikir_counters',counters);
+    rec=Object.assign(rec,LS.get('mutluZikir_records',{}));
+    customZikirs=LS.get('mutluZikir_custom',[]);
+    prefs=Object.assign(prefs,LS.get('mutluZikir_prefs',{}));
+  } else {
+    const b=await IDBM.get('backup');
+    if(b && b.log && Object.keys(b.log).length){applyBackup(b);showToast('Kayıtlar yedekten geri yüklendi ✔');}
+    else {
+      // eski sürümden geçiş
+      const old=LS.get('mutluZikir_zikirs',null);
+      if(Array.isArray(old)) customZikirs=old.filter(z=>z.custom);
+      const oc=LS.get('mutluZikir_count',null);
+      if(oc && oc.zikirId){counters.c[oc.zikirId]=oc.count||0;counters.t[oc.zikirId]=oc.target;counters.cur=oc.zikirId;}
+    }
+  }
+  zikirs=[...defaultZikirs,...customZikirs];
+  currentZikir=zById(counters.cur)||zikirs[0];
+  lifeTotal=allTotal();
+  recomputePrevBest();
+  try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}
+}
+
+function loadSettings(){
+  const s=LS.get('mutluZikir_settings',{});
+  $('sound-type').value=s.sound||'beep';
+  $('vibrate').value=s.vibrate||'on';
+  $('fx-on').value=prefs.fx;
+  $('daily-goal').value=String(prefs.goal||0);
+  $('ai-provider').value=prefs.provider;
+  $('ai-key').value=prefs.key||'';
+  $('ai-model').value=prefs.model||'';
+  $('auto-update').value=prefs.auto;
+  updateAIModeNote();
+}
+function saveSettings(){
+  LS.set('mutluZikir_settings',{sound:$('sound-type').value,vibrate:$('vibrate').value});
+  prefs.fx=$('fx-on').value;prefs.goal=+$('daily-goal').value||0;
+  prefs.provider=$('ai-provider').value;prefs.key=$('ai-key').value.trim();prefs.model=$('ai-model').value.trim();
+  prefs.auto=$('auto-update').value;
+  flushSave();updateAIModeNote();updateHome();
+}
+
+// ==================== BAŞLANGIÇ ====================
+async function init(){
+  await loadData();
+  loadSettings();
+  renderCategories();filterZikirs();
+  selectZikir(currentZikir,true);
+  renderCalendar();renderStats();
+  $('namaz-guides').innerHTML=getNamazGuidesHTML();
+  initTesbihAnimations();
+  initAI();
+  updateVerInfo();updateDataInfo();
+  setTimeout(refreshPrayerTimes,400);
+  startCountdownTimer();
+  otaSelfCheck();
+  setTimeout(maybeAutoCheck,2500);
+  window.__zikirOK=true;
+}
+
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('screen-'+name).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.s===name));
+  if(name==='namaz'&&!prayerData)refreshPrayerTimes();
+  if(name==='takvim'){renderCalendar();renderStats();}
+  if(name==='info'){updateVerInfo();updateDataInfo();}
+  window.scrollTo(0,0);
+}
+
+// ==================== ZİKİR SAYAÇ ====================
+function selectZikir(z,silent){
+  if(!z)return;
+  currentZikir=z;
+  count=counters.c[z.id]||0;
+  target=counters.t[z.id]!==undefined?counters.t[z.id]:(z.def||33);
+  counters.cur=z.id;
+  if(runBase[z.id]===undefined)runBase[z.id]=rec.bestSession[z.id]||0;
+  updateHome();
+  if(!silent){showScreen('home');flushSave();}
+}
+function updateHome(){
+  if(!currentZikir)return;
+  $('current-ar').textContent=currentZikir.ar;
+  $('current-tr').textContent=currentZikir.tr;
+  $('current-meaning').textContent=currentZikir.meaning;
+  $('count').textContent=count;
+  $('target-info').textContent=target>0?`Hedef: ${target}`:'Sınırsız';
+  $('progress').style.width=(target>0?Math.min(100,count/target*100):0)+'%';
+  const today=todayTotal();
+  $('today-total').textContent=fmtN(today);
+  $('best-day').textContent=fmtN(Math.max(rec.bestDay.n||0,today));
+  $('streak').textContent=currentStreak();
+  const g=prefs.goal||0;
+  $('goal-wrap').style.display=g>0?'block':'none';
+  if(g>0){$('goal-text').textContent=`Günlük hedef: ${fmtN(Math.min(today,g))} / ${fmtN(g)}`;$('goal-fill').style.width=Math.min(100,today/g*100)+'%';}
+}
+
+function addLog(id,n){
+  const k=dayKey();
+  const e=log[k]||(log[k]={t:0,z:{}});
+  e.t=Math.max(0,e.t+n);
+  e.z[id]=Math.max(0,(e.z[id]||0)+n);
+  if(e.z[id]===0)delete e.z[id];
+  if(e.t===0)delete log[k];
+}
+function todayTotal(){const e=log[dayKey()];return e?e.t:0;}
+
+function increment(){
+  const dk=dayKey();
+  const firstToday=!(log[dk]&&log[dk].t>0);
+  count++;
+  counters.c[currentZikir.id]=count;
+  addLog(currentZikir.id,1);
+  lifeTotal++;
+  const today=todayTotal();
+  playSound();
+  if($('vibrate').value==='on'&&navigator.vibrate)navigator.vibrate(30);
+  animateTesbih();
+  const cd=$('count');cd.textContent=count;cd.classList.remove('pop');void cd.offsetWidth;cd.classList.add('pop');
+  checkCelebrations(firstToday,today);
+  updateHome();
+  scheduleSave();
+  if(document.getElementById('screen-takvim').classList.contains('active'))renderStats();
+}
+function checkCelebrations(firstToday,today){
+  const id=currentZikir.id;
+  const base=runBase[id]===undefined?0:runBase[id];
+  if(count>(rec.bestSession[id]||0))rec.bestSession[id]=count;
+  // seri
+  let streakRec=false;
+  if(firstToday){const s=currentStreak();if(s>(rec.bestStreak||0)){if((rec.bestStreak||0)>=2)streakRec=true;rec.bestStreak=s;}}
+  // günlük rekor
+  const dayRec=prevBestDay>=33&&today>prevBestDay&&rec.firedDay!==dayKey();
+  if(today>(rec.bestDay.n||0)||rec.bestDay.d===dayKey()){if(today>=(rec.bestDay.n||0)){rec.bestDay={d:dayKey(),n:today};}}
+  // yaşam eşikleri
+  const LIFE=[1000,5000,10000,25000,50000,100000,250000,1000000];
+  const lifeHit=LIFE.includes(lifeTotal);
+  // oturum rekoru
+  const sessRec=base>=33&&count===base+1&&!runFired[id];
+  // günlük eşik ve hedef
+  const DAILY=[100,500,1000,2000,5000,10000];
+  const dailyHit=DAILY.includes(today);
+  const goalHit=(prefs.goal||0)>0&&today===prefs.goal&&rec.goalDay!==dayKey();
+  const targetHit=target>0&&count===target;
+  if(dayRec){rec.firedDay=dayKey();celebrate('record',`🏆 YENİ GÜNLÜK REKOR! Bugün ${fmtN(today)} zikir — önceki en iyi: ${fmtN(prevBestDay)}. Allah kabul etsin!`);}
+  else if(lifeHit){celebrate('record',`🌟 Toplam ${fmtN(lifeTotal)} zikre ulaştınız! Allah kabul etsin 🤲`);}
+  else if(sessRec){runFired[id]=true;celebrate('big',`🥇 Bu zikirde yeni tek seferlik rekor: ${count}! Maşallah!`);}
+  else if(streakRec){celebrate('big',`🔥 Yeni seri rekoru: ${currentStreak()} gün üst üste! Devam!`);}
+  else if(goalHit){rec.goalDay=dayKey();celebrate('big',`🎯 Günlük hedefe ulaştınız (${fmtN(prefs.goal)})! Maşallah!`);}
+  else if(dailyHit){celebrate('small',`✨ Bugün ${fmtN(today)} zikir tamam! ${pick(MOTIV)}`);}
+  else if(targetHit){celebrate('small',`MaşaAllah! Hedefe ulaştınız 🎉 ${pick(MOTIV)}`);}
+}
+const MOTIV=['Böyle devam!','Kalpler Allah\'ı anmakla huzur bulur.','Az da olsa devam, en güzeli.','Çok güzel gidiyorsunuz!','Allah kabul etsin.','Bir gün öncekini geçmek için harika bir tempo!'];
+
+function celebrate(kind,msg){
+  showToast(msg,kind!=='small');
+  if(navigator.vibrate)navigator.vibrate(kind==='record'?[120,60,120,60,200]:[100,50,100]);
+  if(prefs.fx!=='on')return;
+  fanfare(kind);
+  if(kind==='record'){FX.fireworks(4200);FX.confetti(true);}
+  else if(kind==='big'){FX.confetti(true);FX.fireworks(1400);}
+  else FX.confetti(false);
+}
+
+function setTarget(t){target=t;counters.t[currentZikir.id]=t;updateHome();flushSave();}
+function resetCount(){
+  if(confirm('Bu zikrin sayacı sıfırlanacak. (Günlük kayıtlarınız silinmez.) Devam edilsin mi?')){
+    count=0;counters.c[currentZikir.id]=0;runBase[currentZikir.id]=rec.bestSession[currentZikir.id]||0;runFired[currentZikir.id]=false;
+    updateHome();flushSave();
+  }
+}
+function undoCount(){
+  if(count<=0)return;
+  count--;counters.c[currentZikir.id]=count;addLog(currentZikir.id,-1);lifeTotal=Math.max(0,lifeTotal-1);
+  updateHome();scheduleSave();
+}
+(function(){
+  const t=$('tap-area');
+  t.addEventListener('pointerdown',e=>{e.preventDefault();increment();});
+  t.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();increment();}});
+})();
+
+// ==================== SES ====================
+function ac(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+function playSound(){
+  const type=$('sound-type').value;if(type==='none')return;
+  try{
+    const a=ac(),osc=a.createOscillator(),gain=a.createGain();osc.connect(gain);gain.connect(a.destination);const now=a.currentTime;
+    if(type==='beep'){osc.frequency.setValueAtTime(880,now);gain.gain.setValueAtTime(.25,now);osc.start(now);osc.stop(now+.08);}
+    else if(type==='click'){osc.frequency.setValueAtTime(1200,now);gain.gain.setValueAtTime(.15,now);osc.start(now);osc.stop(now+.04);}
+    else if(type==='chime'){osc.frequency.setValueAtTime(523,now);gain.gain.setValueAtTime(.2,now);osc.start(now);osc.stop(now+.25);}
+    else{osc.type='sine';osc.frequency.setValueAtTime(440,now);gain.gain.setValueAtTime(.12,now);osc.start(now);osc.stop(now+.15);}
+  }catch(e){}
+}
+function fanfare(kind){
+  if($('sound-type').value==='none')return;
+  try{
+    const a=ac(),notes=kind==='small'?[659,784]:[523,659,784,1047,1319];
+    notes.forEach((f,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='triangle';o.connect(g);g.connect(a.destination);const t=a.currentTime+i*.11;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.35);o.start(t);o.stop(t+.38);});
+  }catch(e){}
+}
+
+// ==================== KONFETİ / HAVAİ FİŞEK ====================
+const FX = (function(){
+  const cv=$('fx'),ctx=cv.getContext('2d');
+  let W=0,H=0,parts=[],rockets=[],pending=0,running=false;
+  const COLORS=['#d4af37','#f0d875','#0a5c3a','#2e7d32','#ffffff','#ff5252','#40c4ff','#ffab40','#e040fb','#76ff03'];
+  function size(){const d=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';ctx.setTransform(d,0,0,d,0,0);}
+  addEventListener('resize',size);size();
+  function burst(x,y,ang,spread,speed,n){
+    for(let i=0;i<n;i++){const a=ang+rnd(-spread,spread),v=rnd(speed*.45,speed);
+      parts.push({t:'c',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,w:rnd(6,11),h:rnd(4,7),r:rnd(0,6.28),vr:rnd(-.3,.3),col:pick(COLORS),life:rnd(120,200),age:0,wob:rnd(0,6.28)});}
+  }
+  function confetti(big){
+    const n=big?80:45,sp=big?24:18;
+    burst(0,H,-Math.PI/3,.4,sp,n);burst(W,H,-Math.PI*2/3,.4,sp,n);
+    if(big){for(let i=0;i<60;i++)parts.push({t:'c',x:rnd(0,W),y:rnd(-H*.3,-10),vx:rnd(-1,1),vy:rnd(1,4),w:rnd(6,10),h:rnd(4,6),r:rnd(0,6.28),vr:rnd(-.2,.2),col:pick(COLORS),life:rnd(150,230),age:0,wob:rnd(0,6.28)});}
+    start();
+  }
+  function launch(){rockets.push({x:rnd(W*.15,W*.85),y:H+10,vx:rnd(-1.2,1.2),vy:-rnd(11,15),ty:rnd(H*.15,H*.45)});start();}
+  function explode(x,y){
+    const c1=pick(COLORS),c2=pick(COLORS),n=80;
+    for(let i=0;i<n;i++){const a=rnd(0,6.283),v=rnd(1.5,7.5);parts.push({t:'s',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:Math.random()<.7?c1:c2,life:rnd(50,85),age:0});}
+  }
+  function fireworks(ms){
+    const n=Math.max(2,Math.round(ms/480));
+    for(let i=0;i<n;i++){pending++;setTimeout(()=>{pending--;launch();},i*480+rnd(0,220));}
+    start();
+  }
+  function start(){if(!running){running=true;requestAnimationFrame(step);}}
+  function step(){
+    ctx.clearRect(0,0,W,H);
+    for(let i=rockets.length-1;i>=0;i--){
+      const r=rockets[i];r.vy+=.17;r.x+=r.vx;r.y+=r.vy;
+      parts.push({t:'s',x:r.x,y:r.y,vx:rnd(-.3,.3),vy:rnd(0,.6),col:'#ffd27f',life:16,age:0});
+      if(r.vy>=-.6||r.y<=r.ty){explode(r.x,r.y);rockets.splice(i,1);}
+    }
+    for(let i=parts.length-1;i>=0;i--){
+      const p=parts[i];p.age++;
+      if(p.age>p.life){parts.splice(i,1);continue;}
+      const a=Math.max(0,1-p.age/p.life);
+      if(p.t==='c'){
+        p.vx*=.985;p.vy=p.vy*.985+.32;p.x+=p.vx+Math.sin(p.wob)*.7;p.y+=p.vy;p.wob+=.12;p.r+=p.vr;
+        if(p.y>H+20){parts.splice(i,1);continue;}
+        ctx.save();ctx.globalAlpha=Math.min(1,a*2);ctx.translate(p.x,p.y);ctx.rotate(p.r);ctx.fillStyle=p.col;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+      } else {
+        p.vx*=.97;p.vy=p.vy*.97+.07;p.x+=p.vx;p.y+=p.vy;
+        ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,6.283);ctx.fill();ctx.globalAlpha=1;
+      }
+    }
+    if(parts.length||rockets.length||pending>0)requestAnimationFrame(step);
+    else{running=false;ctx.clearRect(0,0,W,H);}
+  }
+  return {confetti,fireworks};
+})();
+
+// ==================== LİSTE ====================
+function renderCategories(){
+  const cats=['Tümü',...new Set(zikirs.map(z=>z.cat))];
+  $('cat-tabs').innerHTML=cats.map(c=>`<button class="cat-tab ${c===activeCat?'active':''}" onclick="filterByCat(this.dataset.c,this)" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+function filterByCat(cat,el){activeCat=cat;document.querySelectorAll('.cat-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');filterZikirs();}
+function filterZikirs(){
+  const q=$('search').value.toLowerCase();
+  const filtered=zikirs.filter(z=>{
+    const mc=activeCat==='Tümü'||z.cat===activeCat;
+    const mq=!q||z.tr.toLowerCase().includes(q)||z.ar.includes(q)||z.meaning.toLowerCase().includes(q);
+    return mc&&mq;
+  });
+  const t=dayKey();
+  $('zikir-list').innerHTML=filtered.map(z=>{
+    const td=(log[t]&&log[t].z[z.id])||0;
+    return `<div class="zikir-item" onclick="selectZikirById(${z.id})"><div><div class="ar">${esc(z.ar)}</div><div class="tr">${esc(z.tr)} • ${esc(z.cat)}</div></div><div class="side">${z.def||33}${td?`<small>bugün ${fmtN(td)}</small>`:''}</div></div>`;
+  }).join('')||'<p style="text-align:center;color:var(--muted);">Sonuç bulunamadı</p>';
+}
+function selectZikirById(id){const z=zById(id);if(z)selectZikir(z);}
+function toggleAddForm(){const f=$('add-form');f.style.display=f.style.display==='none'?'block':'none';}
+function addCustomZikir(){
+  const ar=$('new-ar').value.trim(),tr=$('new-tr').value.trim(),meaning=$('new-meaning').value.trim(),cat=$('new-cat').value,def=parseInt($('new-count').value)||33;
+  if(!ar||!tr){alert('Arapça ve Türkçe alanları zorunludur');return;}
+  const id=Math.max(...zikirs.map(z=>z.id),100)+1;
+  const z={id,ar,tr,meaning:meaning||'-',cat,def,custom:true};
+  customZikirs.push(z);zikirs.push(z);flushSave();filterZikirs();renderCategories();
+  $('add-form').style.display='none';['new-ar','new-tr','new-meaning'].forEach(i=>$(i).value='');
+  showToast('Zikir eklendi ve kaydedildi!');
+}
+
+// ==================== NAMAZ VAKİTLERİ ====================
+async function refreshPrayerTimes(){
+  const city=$('city-select').value;
+  if(city)await fetchByCity(city);
+  else if(locationCoords)await fetchByCoords(locationCoords.lat,locationCoords.lng);
+  else $('location-info').textContent='Lütfen şehir seçin veya konum izni verin.';
+}
+async function useLocation(){
+  if(!navigator.geolocation){alert('Konum desteklenmiyor');return;}
+  $('location-info').textContent='Konum alınıyor...';
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    locationCoords={lat:pos.coords.latitude,lng:pos.coords.longitude};$('city-select').value='';await fetchByCoords(locationCoords.lat,locationCoords.lng);
+  },()=>{$('location-info').textContent='Konum alınamadı. Şehir seçebilirsiniz.';});
+}
+function dstr(){const d=new Date();return `${d.getDate()}-${d.getMonth()+1}-${d.getFullYear()}`;}
+async function fetchByCity(city){
+  const url=`https://api.aladhan.com/v1/timingsByCity/${dstr()}?city=${encodeURIComponent(city)}&country=Turkey&method=13`;
+  try{const r=await fetch(url);const d=await r.json();
+    if(d.code===200){prayerData=d.data;prayerDay=dayKey();lastPrayerNext='';renderPrayerTimes();$('location-info').textContent=`${$('city-select').selectedOptions[0].textContent}, Türkiye • Diyanet yöntemi`;}
+  }catch(e){$('location-info').textContent='Vakitler yüklenemedi. İnternet bağlantınızı kontrol edin.';}
+}
+async function fetchByCoords(lat,lng){
+  const url=`https://api.aladhan.com/v1/timings/${dstr()}?latitude=${lat}&longitude=${lng}&method=13`;
+  try{const r=await fetch(url);const d=await r.json();
+    if(d.code===200){prayerData=d.data;prayerDay=dayKey();lastPrayerNext='';renderPrayerTimes();$('location-info').textContent='Konumunuz • Diyanet yöntemi';}
+  }catch(e){$('location-info').textContent='Vakitler yüklenemedi.';}
+}
+function prayerList(){
+  if(!prayerData)return [];
+  const t=prayerData.timings;
+  return [['İmsak',t.Fajr],['Güneş',t.Sunrise],['Öğle',t.Dhuhr],['İkindi',t.Asr],['Akşam',t.Maghrib],['Yatsı',t.Isha]].map(([name,time])=>{
+    const [h,m]=String(time).split(' ')[0].split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);return {name,time:String(time).split(' ')[0],date:d};
+  });
+}
+function nextPrayer(){
+  const list=prayerList();if(!list.length)return null;
+  const now=new Date();
+  for(const p of list)if(p.date>now)return {name:p.name,time:p.time,date:p.date,tomorrow:false};
+  const f=new Date(list[0].date);f.setDate(f.getDate()+1);
+  return {name:'İmsak',time:list[0].time,date:f,tomorrow:true};
+}
+function renderPrayerTimes(){
+  const list=prayerList();if(!list.length)return;
+  const nx=nextPrayer();
+  $('prayer-times').innerHTML=list.map(p=>`<div class="prayer-time ${nx&&!nx.tomorrow&&nx.name===p.name?'next':''}"><span>${p.name}</span><span>${p.time}</span></div>`).join('');
+  lastPrayerNext=nx?nx.name+nx.tomorrow:'';
+  const h=prayerData.date&&prayerData.date.hijri;
+  if(h){const TR=['Muharrem','Safer','Rebiülevvel','Rebiülahir','Cemaziyelevvel','Cemaziyelahir','Recep','Şaban','Ramazan','Şevval','Zilkade','Zilhicce'];const mn=h.month&&TR[(h.month.number||1)-1];$('hijri-date').textContent=`${h.day} ${mn||''} ${h.year} Hicri`;}
+}
+function startCountdownTimer(){
+  clearInterval(cdTimer);
+  cdTimer=setInterval(()=>{
+    if(prayerData&&prayerDay&&prayerDay!==dayKey()){prayerDay=dayKey();refreshPrayerTimes();return;}
+    const nx=nextPrayer();const el=$('countdown');
+    if(!nx){el.textContent='Vakitler yükleniyor...';return;}
+    const diff=nx.date-new Date();
+    const h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000),s=Math.floor(diff%60000/1000);
+    el.textContent=`${nx.tomorrow?'Yarın ':''}${nx.name} vaktine: ${h}s ${m}d ${s}sn`;
+    if(nx.name+nx.tomorrow!==lastPrayerNext)renderPrayerTimes();
+  },1000);
+}
+
+// ==================== İSTATİSTİK / TAKVİM ====================
+function rangeKeys(n){const a=[],d=new Date();for(let i=0;i<n;i++){a.push(dayKey(d));d.setDate(d.getDate()-1);}return a;}
+function sumKeys(ks){return ks.reduce((s,k)=>s+((log[k]&&log[k].t)||0),0);}
+function weekTotal(){return sumKeys(rangeKeys((new Date().getDay()+6)%7+1));}
+function monthTotal(){return sumKeys(rangeKeys(new Date().getDate()));}
+function allTotal(){return Object.values(log).reduce((s,e)=>s+(e.t||0),0);}
+function currentStreak(){
+  const d=new Date();if(!(log[dayKey(d)]&&log[dayKey(d)].t>0))d.setDate(d.getDate()-1);
+  let s=0;while(log[dayKey(d)]&&log[dayKey(d)].t>0){s++;d.setDate(d.getDate()-1);}return s;
+}
+function bestStreakCalc(){
+  const ks=Object.keys(log).filter(k=>log[k].t>0).sort();let best=0,cur=0,prev=null;
+  for(const k of ks){const [y,m,d]=k.split('-').map(Number);const t=Date.UTC(y,m-1,d);
+    cur=(prev!==null&&t-prev===86400000)?cur+1:1;prev=t;if(cur>best)best=cur;}
+  return best;
+}
+function bestDayCalc(){let b={d:'',n:0};for(const k in log)if(log[k].t>b.n)b={d:k,n:log[k].t};return b;}
+function recomputePrevBest(){let b=0;const t=dayKey();for(const k in log)if(k!==t&&log[k].t>b)b=log[k].t;prevBestDay=b;const bd=bestDayCalc();if(bd.n>(rec.bestDay.n||0))rec.bestDay=bd;rec.bestStreak=Math.max(rec.bestStreak||0,bestStreakCalc());}
+function renderStats(){
+  const bd=bestDayCalc();
+  $('st-today').textContent=fmtN(todayTotal());$('st-week').textContent=fmtN(weekTotal());$('st-month').textContent=fmtN(monthTotal());$('st-all').textContent=fmtN(allTotal());
+  $('st-best').textContent=fmtN(bd.n);$('st-best-l').textContent=bd.d?`En iyi gün (${bd.d.split('-').reverse().join('.')})`:'En iyi gün';
+  $('st-streak').textContent=currentStreak();$('st-streak-l').textContent=`Seri (en uzun: ${Math.max(bestStreakCalc(),currentStreak())})`;
+  const ks=rangeKeys(14).reverse();const vals=ks.map(k=>(log[k]&&log[k].t)||0);const mx=Math.max(1,...vals);
+  $('bars').innerHTML=ks.map((k,i)=>`<div class="bar ${k===dayKey()?'today':''}" style="height:${Math.max(2,vals[i]/mx*100)}%" title="${k}: ${vals[i]}"></div>`).join('');
+  $('bar-labels').innerHTML=ks.map(k=>`<span>${+k.split('-')[2]}</span>`).join('');
+  const e=log[dayKey()];
+  $('today-list').innerHTML=e&&e.t?Object.entries(e.z).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #eee;"><span>${esc(zName(+id))}</span><b>${fmtN(n)}</b></div>`).join(''):'<span style="color:var(--muted);">Bugün henüz zikir yok. Bismillah! 📿</span>';
+  filterZikirs();
+}
+function renderCalendar(){
+  const months=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  $('cal-title').textContent=`${months[currentMonth]} ${currentYear}`;
+  const first=new Date(currentYear,currentMonth,1),startDay=(first.getDay()+6)%7,dim=new Date(currentYear,currentMonth+1,0).getDate(),today=dayKey();
+  let html=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map(d=>`<div class="cal-day header">${d}</div>`).join('');
+  for(let i=0;i<startDay;i++)html+='<div class="cal-day"></div>';
+  for(let d=1;d<=dim;d++){
+    const k=`${currentYear}-${String(currentMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;const n=(log[k]&&log[k].t)||0;
+    const lv=n>=1000?4:n>=300?3:n>=100?2:n>0?1:0;
+    html+=`<div class="cal-day ${lv?'has l'+lv:''} ${k===today?'today':''} ${k===selDay?'sel':''}" ${n?`onclick="showDay('${k}')"`:''} title="${n?fmtN(n)+' zikir':''}">${d}</div>`;
+  }
+  $('calendar').innerHTML=html;
+}
+function showDay(k){
+  selDay=k;renderCalendar();const e=log[k],box=$('day-detail');
+  if(!e){box.style.display='none';return;}
+  box.style.display='block';
+  box.innerHTML=`<b>${k.split('-').reverse().join('.')}</b> — toplam <b>${fmtN(e.t)}</b>`+Object.entries(e.z).sort((a,b)=>b[1]-a[1]).map(([id,n])=>`<div class="row"><span>${esc(zName(+id))}</span><b>${fmtN(n)}</b></div>`).join('');
+}
+function changeMonth(delta){currentMonth+=delta;if(currentMonth>11){currentMonth=0;currentYear++;}if(currentMonth<0){currentMonth=11;currentYear--;}renderCalendar();}
+
+// ==================== NAMAZ REHBERİ ====================
+function getNamazGuidesHTML(){return `
+<div class="namaz-guide"><h3>Sabah Namazı (2 Sünnet + 2 Farz)</h3><ol>
+<li>Niyet: "Niyet ettim Allah rızası için sabah namazının sünnetini kılmaya."</li>
+<li>İftitah tekbiri alınır, Sübhaneke, Euzü Besmele, Fatiha + sure okunur.</li>
+<li>Rüku ve secdeler yapılır. İkinci rekâtta aynı şekilde devam edilir.</li>
+<li>Sünnet bitince farza niyet edilip aynı şekilde 2 rekât farz kılınır.</li></ol></div>
+<div class="namaz-guide"><h3>Öğle Namazı (4 Sünnet + 4 Farz + 2 Sünnet)</h3><ol>
+<li>İlk 4 rekât sünnet: İlk 2 rekâtta Fatiha+sure, son 2 rekâtta sadece Fatiha.</li>
+<li>4 rekât farz: İlk 2 rekâtta Fatiha+sure, son 2 rekâtta sadece Fatiha. Son oturuşta dualar.</li>
+<li>Son 2 rekât sünnet: Fatiha + sure ile kılınır.</li></ol></div>
+<div class="namaz-guide"><h3>İkindi Namazı (4 Sünnet + 4 Farz)</h3><ol>
+<li>4 rekât sünnet: Her rekâtta Fatiha + sure.</li>
+<li>4 rekât farz: İlk 2 rekâtta Fatiha+sure, son 2 rekâtta sadece Fatiha.</li></ol></div>
+<div class="namaz-guide"><h3>Akşam Namazı (3 Farz + 2 Sünnet)</h3><ol>
+<li>3 rekât farz: İlk 2 rekâtta Fatiha+sure, 3. rekâtta sadece Fatiha. Son oturuşta dualar.</li>
+<li>2 rekât sünnet: Fatiha + sure ile kılınır.</li></ol></div>
+<div class="namaz-guide"><h3>Yatsı Namazı (4 Sünnet + 4 Farz + 2 Sünnet + 3 Vitir)</h3><ol>
+<li>4 rekât ilk sünnet, 4 rekât farz, 2 rekât son sünnet (öğle gibi).</li>
+<li>Vitir: 3 rekât. 3. rekâtta Kunut duaları okunur.</li></ol></div>
+<p style="font-size:.8rem;color:var(--muted);text-align:center;margin-top:10px;">Detaylı bilgi için Diyanet'in resmi kaynaklarına bakınız. Bu özet bilgilendirme amaçlıdır.</p>`;}
+
+// ==================== VERİ YÖNETİMİ ====================
+function updateDataInfo(){
+  const days=Object.keys(log).length;
+  $('data-info').textContent=`Kayıtlı gün: ${days} • Toplam zikir: ${fmtN(allTotal())}. Veriler bu cihazın tarayıcı depolamasına (localStorage) kaydedilir ve IndexedDB'ye yedeklenir.`;
+}
+function exportData(){
+  flushSave();
+  const data={app:'mutlu-zikir',version:APP_VERSION,exportDate:new Date().toISOString(),zikirs:customZikirs,log,counters,records:rec,settings:LS.get('mutluZikir_settings',{}),prefs:Object.assign({},prefs,{key:''})};
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='mutlu-zikir-yedek-'+dayKey()+'.json';a.click();
+  showToast('Veriler indirildi!');
+}
+function importData(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const d=JSON.parse(e.target.result);let changed=false;
+      if(Array.isArray(d.zikirs))d.zikirs.forEach(z=>{if(z&&z.ar&&z.tr&&!zikirs.find(x=>x.ar===z.ar&&x.tr===z.tr)){z.id=Math.max(...zikirs.map(x=>x.id),100)+1;z.custom=true;customZikirs.push(z);zikirs.push(z);changed=true;}});
+      if(d.log&&typeof d.log==='object')for(const k in d.log){const e2=d.log[k];if(e2&&e2.t>((log[k]&&log[k].t)||0)){log[k]=e2;changed=true;}}
+      if(d.records&&d.records.bestSession)for(const id in d.records.bestSession)rec.bestSession[id]=Math.max(rec.bestSession[id]||0,d.records.bestSession[id]);
+      if(d.records)rec.bestStreak=Math.max(rec.bestStreak||0,d.records.bestStreak||0);
+      lifeTotal=allTotal();recomputePrevBest();flushSave();renderCategories();filterZikirs();renderStats();renderCalendar();updateHome();updateDataInfo();
+      showToast(changed?'Veriler içe aktarıldı!':'Yeni veri bulunamadı.');
+    }catch(err){alert('Dosya okunamadı. Geçerli bir JSON dosyası seçin.');}
+  };
+  r.readAsText(file);input.value='';
+}
+function resetAll(){
+  if(confirm('TÜM zikir kayıtları, rekorlar, özel zikirler ve ayarlar silinecek. Emin misiniz?')&&confirm('Bu işlem geri alınamaz. Gerçekten silinsin mi?')){
+    Object.keys(localStorage).filter(k=>k.startsWith('mutluZikir_')&&k!=='mutluZikir_ota').forEach(k=>localStorage.removeItem(k));
+    IDBM.clear();setTimeout(()=>location.reload(),150);
+  }
+}
+
+// ==================== TESBİH ANİMASYONLARI ====================
+function initTesbihAnimations(){
+  document.querySelectorAll('.tesbih').forEach(el=>el.addEventListener('click',()=>{
+    el.classList.remove('anim1','anim2','anim3','anim4','anim5');void el.offsetWidth;el.classList.add('anim'+el.dataset.anim);
+  }));
+}
+function animateTesbih(){
+  const beads=document.querySelectorAll('.tesbih'),idx=count%beads.length,b=beads[idx];
+  if(b){b.classList.remove('anim1','anim2','anim3','anim4','anim5');void b.offsetWidth;b.classList.add('anim'+(idx+1));}
+}
+
+// ==================== GITHUB OTOMATİK GÜNCELLEME ====================
+function updateVerInfo(){
+  const ota=LS.get('mutluZikir_ota',null);
+  const fromOta=window.__otaDone&&ota&&cmpVer(ota.version,APP_VERSION)===0;
+  $('ver-info').innerHTML=`Çalışan sürüm: <b>v${APP_VERSION}</b>${fromOta?' (GitHub güncellemesi)':''}<br>Depo: <a href="https://github.com/${GH.owner}/${GH.repo}" target="_blank" rel="noopener">${GH.owner}/${GH.repo}</a>`
+    +(prefs.lastCheck?`<br>Son denetim: ${new Date(prefs.lastCheck).toLocaleString('tr-TR')}`:'');
+  if(ota&&cmpVer(ota.version,APP_VERSION)>0)showBanner(ota.version);
+}
+function showBanner(v){$('update-text').textContent=`Yeni sürüm v${v} indirildi.`;$('update-banner').style.display='block';}
+function otaSelfCheck(){
+  const ota=LS.get('mutluZikir_ota',null);if(!ota)return;
+  const c=cmpVer(ota.version,APP_VERSION);
+  if(c===0){ota.tries=0;LS.set('mutluZikir_ota',ota);}      // başarıyla açıldı
+  else if(c<0)localStorage.removeItem('mutluZikir_ota');    // dosyadaki sürüm daha yeni
+}
+async function fetchRemote(){
+  for(const br of GH.branches){
+    const url=`https://raw.githubusercontent.com/${GH.owner}/${GH.repo}/${br}/${GH.file}?t=${Date.now()}`;
+    try{const r=await fetch(url,{cache:'no-store'});if(!r.ok)continue;const t=await r.text();return {html:t,branch:br};}catch(e){}
+  }
+  return null;
+}
+function parseVer(html){const m=html.match(/APP_VERSION\s*=\s*['"](\d+(?:\.\d+){0,3})['"]/);return m?m[1]:null;}
+function maybeAutoCheck(){
+  if(prefs.auto!=='on'||!navigator.onLine)return;
+  if(Date.now()-(prefs.lastCheck||0)<3*3600*1000)return;
+  checkUpdate(false);
+}
+async function checkUpdate(manual){
+  const st=$('upd-status');
+  if(!navigator.onLine){if(manual){st.textContent='İnternet bağlantısı yok.';showToast('İnternet yok');}return;}
+  if(manual)st.textContent='Denetleniyor...';
+  const rem=await fetchRemote();
+  prefs.lastCheck=Date.now();flushSave();updateVerInfo();
+  if(!rem){if(manual){st.textContent=`GitHub'da ${GH.file} bulunamadı (${GH.owner}/${GH.repo}). Dosyayı depoya "${GH.file}" adıyla yükleyin.`;showToast('Depoda dosya bulunamadı');}return;}
+  const html=rem.html,v=parseVer(html);
+  if(!v||!html.includes('MUTLU-ZIKIR-APP')||!html.includes('</html>')||html.length<20000||html.length>1500000){if(manual)st.textContent='Depodaki dosya geçerli bir Mutlu Zikir sürümü değil.';return;}
+  const ota=LS.get('mutluZikir_ota',null);
+  const best=ota&&cmpVer(ota.version,APP_VERSION)>0?ota.version:APP_VERSION;
+  if(cmpVer(v,best)>0){
+    const ok=LS.set('mutluZikir_ota',{version:v,html,tries:0,fetchedAt:Date.now(),branch:rem.branch});
+    if(!ok){st.textContent='Güncelleme indirildi ancak depolama dolu olduğu için kaydedilemedi.';return;}
+    showBanner(v);st.textContent=`v${v} indirildi. Uygulama bir sonraki açılışta otomatik başlar, isterseniz "Şimdi yenile".`;
+    showToast(`Yeni sürüm v${v} hazır 🎉`,true);
+  } else if(manual){st.textContent=`Uygulama güncel (v${APP_VERSION}).`;showToast('Güncelsiniz ✔');}
+}
+function revertBuiltin(){
+  if(confirm('GitHub\'dan indirilen sürüm silinip bu dosyadaki sürüme dönülsün mü? (Verileriniz korunur.)')){localStorage.removeItem('mutluZikir_ota');location.reload();}
+}
+
+// ==================== YAPAY ZEKÂ ====================
+function norm(s){return String(s).toLocaleLowerCase('tr-TR').replace(/[âàá]/g,'a').replace(/[îíì]/g,'i').replace(/[ûúù]/g,'u').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();}
+const STOP=new Set(['nedir','nasil','ne','mi','mu','bir','bu','su','ve','icin','hakkinda','anlat','soyle','bilgi','verir','misin','misiniz','lutfen','bana','bilir','nelerdir','neler','var','olur','olarak','kac','de','da','ile','ya','peki','acaba','hangi','kim','daha','biraz','tam','soru','sorum']);
+
+const KB = [
+ {id:'zikir',t:'Zikir nedir?',k:['zikir nedir','zikir ne demek','zikretmek','zikrin fazileti','zikir cesitleri','anmak'],
+  a:`Zikir, Allah'ı anmak demektir; dil ile, kalp ile ya da ikisiyle birlikte yapılır. Kur'an'da "kalpler ancak Allah'ı anmakla huzur bulur" buyrulur (Ra'd, 28).\n\nBaşlıca zikir çeşitleri: tesbih (Sübhanallah), tahmid (Elhamdülillah), tekbir (Allahu Ekber), tevhid (La ilahe illallah), istiğfar (Estağfirullah) ve salavattır.`,
+  m:`Zikir için abdest şart değildir; ancak abdestli ve temiz olmak daha güzeldir. En önemli şey ihlas ve devamlılıktır: Peygamberimiz "amellerin Allah'a en sevimli olanı az da olsa devamlı olanıdır" buyurmuştur (Buhârî, Müslim).`,
+  rel:['tesbihat','zikir adabi','sabah aksam']},
+ {id:'adab',t:'Zikir adabı',k:['zikir adabi','adabi','zikir nasil cekilir','zikir nasil yapilir','abdestsiz zikir','abdestsiz','konsantrasyon','dikkat','odaklan','dagiliyor'],
+  a:`Zikir adabı için kısa öneriler:\n• Niyeti Allah rızası yapın.\n• Mümkünse temiz bir yerde, abdestli ve sakin bir hâlde oturun (abdest şart değil).\n• Anlamını bilerek, kalbinizle ve yavaşça söyleyin.\n• Sayıyı küçük tutup düzenli yapın; az ama devamlı daha değerlidir.\n• Dikkatiniz dağılırsa kendinizi azarlamayın, anlamı hatırlayıp devam edin.\n\nBu uygulamada hedef koyup günlük kaydınızı Kayıt sekmesinden izleyebilirsiniz.`,
+  rel:['zikir','sabah aksam']},
+ {id:'tesbihat',t:'Namaz sonrası tesbihat',k:['tesbihat','namaz sonrasi','namazdan sonra','namaz arkasi','33','99 a tamamla','tesbih cekmek'],
+  a:`Namazdan sonra tesbihat şöyle yapılır:\n• 33 kez Sübhanallah\n• 33 kez Elhamdülillah\n• 33 kez Allahu Ekber (bazı rivayetlerde 34)\n• Sonra "Lâ ilâhe illallâhü vahdehû lâ şerîke leh, lehül mülkü ve lehül hamdü ve hüve alâ külli şey'in kadîr" denerek 100'e tamamlanır (Müslim).\n\nAyrıca Ayetel Kürsi ve Âmenerrasûlü okunması tavsiye edilir. Uygulamada Sübhanallah → Elhamdülillah → Allahu Ekber zikirlerine Liste sekmesinden geçebilirsiniz.`,
+  rel:['ayetel kursi','la ilahe','subhanallah']},
+ {id:'subhanallah',t:'Sübhanallah',k:['subhanallah','subhanallahi','tesbih nedir'],
+  a:`Sübhanallah: "Allah'ı her türlü eksiklikten uzak tutarım" demektir. Tesbihatın ilk zikridir, genellikle 33 kez okunur.\n\nHadiste, günde 100 kez "Sübhanallahi ve bihamdihi" diyenin hatalarının deniz köpüğü kadar da olsa bağışlanacağı bildirilir (Buhârî, Müslim).`,
+  f:`"Sübhanallahi ve bihamdihi"yi günde 100 kez söyleyenin hatalarının deniz köpüğü kadar olsa da bağışlanacağı rivayet edilir (Buhârî, Müslim). Bir diğer hadiste "Sübhanallahi ve bihamdihi, Sübhanallahil Azim" iki kelimenin dilde hafif, mizanda ağır olduğu belirtilir (Buhârî).`,
+  n:`Namaz sonrası 33 kez; "Sübhanallahi ve bihamdihi" için gün içinde 100 kez önerilir.`,rel:['elhamdulillah','tesbihat']},
+ {id:'elhamdulillah',t:'Elhamdülillah',k:['elhamdulillah','hamd','tahmid','sukur'],
+  a:`Elhamdülillah: "Hamd (övgü ve şükür) Allah'a mahsustur" demektir. Nimetlere şükrün ifadesidir; tesbihatta 33 kez okunur.\n\nHadiste "Elhamdülillah mizanı (amel terazisini) doldurur" buyrulur (Müslim). Peygamberimiz duanın en faziletlisinin "Elhamdülillah" olduğunu da belirtmiştir (Tirmizî, İbn Mâce).`,
+  n:`Namaz sonrası 33 kez okunur.`,rel:['subhanallah','allahu ekber']},
+ {id:'allahuekber',t:'Allahu Ekber',k:['allahu ekber','tekbir','tekbirler'],
+  a:`Allahu Ekber: "Allah en büyüktür" demektir. Namazın her geçişinde, ezanda ve bayramlarda söylenir. Tesbihatta 33 veya 34 kez okunur.`,n:`Tesbihatta 33 veya 34 kez; (tekbir-i teşrik gibi) bayram günlerinde farklı usullerle de okunur.`,rel:['tesbihat']},
+ {id:'la ilahe',t:'La ilahe illallah',k:['la ilahe illallah','la ilahe','kelime i tevhid','tevhid','kelime i sehadet','sehadet'],
+  a:`"Lâ ilâhe illallah": "Allah'tan başka ilah yoktur." Kelime-i tevhid imanın temelidir. "Zikrin en faziletlisi lâ ilâhe illallah'tır" hadisi rivayet edilmiştir (Tirmizî, İbn Mâce).\n\nKelime-i şehadet ise "Eşhedü en lâ ilâhe illallâh ve eşhedü enne Muhammeden abdühû ve resûlüh" şeklindedir.`,
+  n:`Belirli bir zorunlu sayı yoktur; 100 kez veya gücünüz kadar okunması yaygındır.`,rel:['zikir','tesbihat']},
+ {id:'istigfar',t:'İstiğfar / Estağfirullah',k:['estagfirullah','istigfar','tovbe istigfar','bagislanma','af dilemek'],
+  a:`Estağfirullah: "Allah'tan bağışlanma dilerim" demektir. Peygamberimiz günde yüz kez tövbe ve istiğfar ettiğini bildirmiştir (Müslim). Yaygın uygulama günde 100 kez okumaktır.\n\nEn kapsamlı istiğfar duası "Seyyidül istiğfar"dır.`,rel:['seyyidul istigfar','tovbe']},
+ {id:'seyyidul istigfar',t:'Seyyidül istiğfar',k:['seyyidul istigfar','seyyidul','istigfarin efendisi'],
+  a:`Seyyidül istiğfar (istiğfarın efendisi) okunuşu:\n"Allâhümme ente rabbî lâ ilâhe illâ ente, halaktenî ve ene abdük, ve ene alâ ahdike ve va'dike mesteta'tü, e'ûzü bike min şerri mâ sana'tü, ebûü leke bi ni'metike aleyye ve ebûü bi zenbî, fağfir lî fe innehû lâ yağfiruz-zünûbe illâ ente."\n\nAnlamı: "Allah'ım, Rabbim Sensin; Senden başka ilah yoktur. Beni Sen yarattın, ben Senin kulunum... Yaptıklarımın şerrinden Sana sığınırım. Nimetini ve günahımı itiraf ederim; beni bağışla, çünkü günahları Senden başkası bağışlayamaz." Sabah-akşam okunması tavsiye edilir (Buhârî).`,rel:['istigfar','sabah aksam']},
+ {id:'tovbe',t:'Tövbe',k:['tovbe','tevbe','tovbe nasil edilir','gunah'],
+  a:`Tövbenin şartları genel olarak: günahtan pişmanlık duymak, günahı hemen bırakmak ve bir daha yapmamaya azmetmek; kul hakkı varsa hakkı sahibine ödemek veya helallik almaktır.\n\nTövbe ve istiğfar için Estağfirullah ve Seyyidül istiğfar okunabilir. Allah'ın rahmeti geniştir; ümitsizliğe kapılmamak gerekir.`,rel:['seyyidul istigfar','istigfar']},
+ {id:'salavat',t:'Salavat',k:['salavat','salat u selam','salli ala','allahumme salli','salevat','salavat getirmek'],
+  a:`Salavat, Peygamber Efendimiz'e (s.a.v.) salat ve selam getirmektir. Ahzâb Suresi 56. ayette müminlere salat ve selam getirmeleri emredilir.\n\nHadiste "Bana bir defa salavat getirene Allah on defa salat eder" buyrulur (Müslim). Cuma günü salavatı çoğaltmak tavsiye edilir.`,
+  h:`En yaygın kısa salavat: "Allâhümme salli alâ Muhammed" veya "Allâhümme salli alâ seyyidinâ Muhammedin ve alâ âli seyyidinâ Muhammed". Namazda okunan Salli-Barik duası daha tamdır (Salâtü İbrâhîmiyye).`,
+  n:`Belirli bir sayı şart değil; 10, 100 veya daha fazla okunabilir.`,rel:['salli barik','cuma']},
+ {id:'salli barik',t:'Salli-Barik (Salât-ı İbrahimiyye)',k:['salli barik','ibrahimiyye','salat i ibrahimiyye','ettehiyyat','ettehiyyatu','ettehiyyatu'],
+  a:`Namazın son oturuşunda Ettehiyyâtü'den sonra okunur:\n"Allâhümme salli alâ Muhammedin ve alâ âli Muhammed, kemâ salleyte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd. Allâhümme bârik alâ Muhammedin ve alâ âli Muhammed, kemâ bârekte alâ İbrâhîme ve alâ âli İbrâhîm, inneke hamîdün mecîd."\n\nArdından Rabbenâ âtinâ ve Rabbenağfirlî duaları okunup selam verilir.`,rel:['salavat','namaz nasil']},
+ {id:'la havle',t:'La havle ve la kuvvete illa billah',k:['la havle','havle','havkale','la havle ve la kuvvete'],
+  a:`"Lâ havle ve lâ kuvvete illâ billâh": "Güç ve kuvvet ancak Allah'ındır." Hadiste bunun cennet hazinelerinden bir hazine olduğu bildirilir (Buhârî, Müslim). Zorluk ve sıkıntı anlarında, ayrıca ezan sırasında müezzinin "hayye ale's-salâh" demesine karşılık söylenir.`,rel:['hasbunallah']},
+ {id:'hasbunallah',t:'Hasbunallah',k:['hasbunallah','hasbunallahu','nimel vekil','vekil','tevekkul'],
+  a:`"Hasbünallâhü ve ni'mel vekîl": "Allah bize yeter, O ne güzel vekildir." Âl-i İmrân 173. ayette geçer. İbn Abbas'tan, Hz. İbrahim ateşe atılırken ve Müslümanlar zor bir tehditle karşılaştığında bu sözü söylediği aktarılır (Buhârî). Tevekkülün ifadesidir.`,rel:['la havle']},
+ {id:'ayetel kursi',t:'Ayetel Kürsi',k:['ayetel kursi','ayetul kursi','ayet el kursi','kursi','bakara 255'],
+  a:`Ayetel Kürsi, Bakara Suresi 255. ayettir. Allah'ın birliğini, diriliğini, her şeyi bilmesini ve sonsuz kudretini anlatır. Kur'an'ın en büyük ayeti olarak bilinir (Müslim).\n\nFarz namazlardan sonra, sabah-akşam ve yatmadan önce okunması tavsiye edilir. Yatmadan önce okuyana Allah'tan bir koruyucunun verileceği rivayet edilir (Buhârî).`,rel:['uyku','tesbihat']},
+ {id:'ihlas felak nas',t:'İhlas, Felak ve Nas',k:['ihlas','felak','nas suresi','muavvizeteyn','muavvizat','kul huvallahu','kul euzu','kafirun'],
+  a:`İhlas Suresi: Allah'ın birliğini bildirir; hadiste Kur'an'ın üçte birine denk olduğu belirtilir (Buhârî).\nFelak ve Nas Sureleri (Muavvizeteyn): Allah'a sığınma sureleridir. Sabah-akşam üçer kez, ayrıca yatmadan önce avuçlara okunup üflenerek vücuda sürülmesi sünnettir (Buhârî, Ebû Dâvûd, Tirmizî).`,rel:['uyku','sabah aksam']},
+ {id:'fatiha',t:'Fatiha Suresi',k:['fatiha','ummul kitab','elhamdu suresi'],
+  a:`Fatiha, Kur'an'ın ilk suresidir, 7 ayettir. Her rekâtta okunması namazın bir şartıdır. "Ümmü'l-Kitâb" (Kitabın anası) olarak da anılır. Hamd, ibadet, yardım dileme ve doğru yola hidayet talebini içerir.`,rel:['namaz nasil']},
+ {id:'besmele',t:'Besmele',k:['besmele','bismillah','bismillahirrahmanirrahim'],
+  a:`Besmele: "Bismillâhirrahmânirrahîm" — "Rahman ve Rahim olan Allah'ın adıyla." Her hayırlı işe, yemeğe, abdeste, Kur'an okumaya besmele ile başlanır. Allah'ın adıyla başlamak bereket sebebidir.`,rel:['zikir']},
+ {id:'kunut',t:'Kunut duaları (vitir)',k:['kunut','vitir','vitir namazi','allahumme inna nestein'],
+  a:`Vitir namazının 3. rekâtında Fatiha ve sureden sonra tekbir alınıp Kunut duaları okunur:\n"Allâhümme innâ neste'înüke ve nestağfirük ve nü'minü bik ve netûbü ileyk ve netevekkelü aleyk ve nüsnî aleykel hayr. Neşkürüke ve lâ nekfürük ve nahlau ve netrukü men yefcürük."\n"Allâhümme iyyâke na'büdü ve leke nüsallî ve nescüdü ve ileyke nes'â ve nahfidü ve nercû rahmeteke ve nahşâ azâbek, inne azâbeke bil küffâri mülhık."`,rel:['namaz vakitleri rekat']},
+ {id:'sabah aksam',t:'Sabah-akşam zikirleri',k:['sabah aksam','sabah zikri','aksam zikri','sabah zikirleri','gunluk zikir programi','gunluk zikir','zikir programi','rutin'],
+  a:`Sabah ve akşam için sade bir program:\n• Ayetel Kürsi (1)\n• İhlas, Felak, Nas (3'er)\n• Seyyidül istiğfar (1)\n• Sübhanallahi ve bihamdihi (100)\n• Estağfirullah (100)\n• Salavat (10-100)\n\nGücünüze göre azaltıp düzenli yapmak en iyisidir. Uygulamada günlük hedef koyabilirsiniz (Ayar sekmesi).`,rel:['seyyidul istigfar','ayetel kursi','uyku']},
+ {id:'uyku',t:'Uyku öncesi zikirler',k:['uyku','yatmadan once','yatarken','uyumadan','gece zikri','yatis duasi','fatima tesbihi'],
+  a:`Yatmadan önce tavsiye edilenler:\n• Ayetel Kürsi\n• İhlas, Felak, Nas (avuçlara okuyup üfleyerek vücuda sürmek; 3 kez)\n• Bakara Suresi'nin son iki ayeti\n• 33 Sübhanallah, 33 Elhamdülillah, 34 Allahu Ekber (Hz. Fatıma tesbihi; Buhârî, Müslim)\n• "Allâhümme bismike emûtü ve ahyâ" (Allah'ım, Senin adınla ölür ve dirilirim)`,rel:['ayetel kursi','ihlas felak nas']},
+ {id:'cuma',t:'Cuma günü',k:['cuma','cuma namazi','cuma gunu','hutbe','cuma sunneti'],
+  a:`Cuma, haftanın en faziletli günüdür. Önerilenler: gusül/temizlik, erken camiye gitmek, hutbeyi dinlemek, Kehf Suresi okumak, salavatı çoğaltmak ve dua etmek.\n\nCuma namazı: 4 rekât ilk sünnet, 2 rekât farz, 4 rekât son sünnet olarak kılınır (Hanefî; Diyanet uygulaması). Cuma günü dua kabul saati bulunduğu rivayet edilir (Buhârî, Müslim).`,rel:['salavat']},
+ {id:'namaz vakitleri rekat',t:'Namaz rekât sayıları',k:['rekat','rekat sayisi','kac rekat','sunnet farz','namaz vakitleri','vakit namazlari','bes vakit','teravih','sabah namazi','ogle namazi','ikindi namazi','aksam namazi','yatsi namazi'],
+  a:`Günlük beş vakit namaz (Hanefî/Diyanet):\n• Sabah: 2 sünnet + 2 farz\n• Öğle: 4 ilk sünnet + 4 farz + 2 son sünnet\n• İkindi: 4 sünnet (gayr-i müekked) + 4 farz\n• Akşam: 3 farz + 2 sünnet\n• Yatsı: 4 sünnet + 4 farz + 2 sünnet + 3 vitir\n\nTeravih (Ramazan'da yatsıdan sonra) 20 rekâttır. Vakitler için Namaz sekmesine bakabilirsiniz.`,rel:['namaz nasil','abdest']},
+ {id:'namaz nasil',t:'Namaz nasıl kılınır?',k:['namaz nasil','namaz kilmak','namaz kilinir','namazin farzlari','namazin sartlari','namaz','namaz sartlari','ruku','secde','tekbir alma'],
+  a:`Namazın kısa akışı:\n1) Niyet ve iftitah tekbiri\n2) Kıyam: Sübhaneke, Euzü-Besmele, Fatiha + sure\n3) Rüku: "Sübhâne rabbiyel azîm" (3)\n4) Doğrulma: "Semiallâhü limen hamideh, Rabbenâ leke'l-hamd"\n5) Secde: "Sübhâne rabbiyel a'lâ" (3), kısa oturuş, ikinci secde\n6) 2. rekâttan sonra (ve son rekâtta) oturuş: Ettehiyyâtü, Salli-Barik, Rabbenâ duaları\n7) Sağa ve sola selam\n\nŞartları: hadesten ve necasetten temizlik, setr-i avret, istikbâl-i kıble, vakit, niyet ve iftitah tekbiridir. Ayrıntı için Namaz sekmesine veya Diyanet İlmihali'ne bakın.`,rel:['abdest','namaz vakitleri rekat','salli barik']},
+ {id:'abdest',t:'Abdest',k:['abdest','abdest nasil','abdest bozan','abdesti bozan','abdestin farzlari','abdest farzi','abdest bozulur'],
+  a:`Abdestin farzları (Hanefî): 1) Yüzü yıkamak, 2) Kolları dirseklerle birlikte yıkamak, 3) Başın dörtte birini mesh etmek, 4) Ayakları topuklarla birlikte yıkamak.\n\nSünnetleri: niyet, besmele, elleri yıkamak, ağıza ve buruna su vermek, sırayı korumak, organları 3'er kez yıkamak.\n\nAbdesti bozanlar: ön-arka yoldan bir şey çıkması, vücuttan kan/irin gibi şeylerin akması, ağız dolusu kusmak, bayılmak ve yatarak uyumak gibi durumlardır. Mezhepler arasında farklar vardır; kesin hüküm için Diyanet'e danışın.`,rel:['gusul teyemmum','namaz nasil']},
+ {id:'gusul teyemmum',t:'Gusül ve teyemmüm',k:['gusul','boy abdesti','teyemmum','cunup','gusul abdesti'],
+  a:`Gusül (boy abdesti) farzları (Hanefî): ağıza su vermek, buruna su vermek ve bütün vücudu yıkamaktır.\nTeyemmüm: su bulunmadığında veya kullanılamadığında niyet edip temiz toprağa iki kez elleri vurarak yüzü ve kolları mesh etmektir.`,rel:['abdest']},
+ {id:'sartlar',t:'İslam ve iman şartları',k:['islamin sartlari','imanin sartlari','bes sart','iman sartlari','islam sartlari','sart'],
+  a:`İslam'ın 5 şartı: kelime-i şehadet, namaz, zekât, oruç ve hac.\nİmanın 6 şartı: Allah'a, meleklere, kitaplara, peygamberlere, ahiret gününe ve kadere (hayrın-şerrin Allah'tan olduğuna) inanmak.`,rel:['zekat','oruc']},
+ {id:'zekat',t:'Zekât',k:['zekat','nisap','fitre','sadaka'],
+  a:`Zekât: nisap miktarı (85 gram altın değeri) mala sahip olan ve üzerinden bir yıl geçen kişinin, malının kırkta birini (%2,5) ihtiyaç sahibi gruplara vermesidir. Fitre ise Ramazan bayramından önce verilir ve miktarı her yıl Diyanet tarafından duyurulur. Kişisel hesap için Diyanet'e veya bir müftülüğe danışın.`,rel:['sartlar']},
+ {id:'oruc',t:'Oruç ve Ramazan',k:['oruc','ramazan','sahur','iftar','oruc nedir','teravih namazi'],
+  a:`Oruç: imsak vaktinden akşama kadar niyetle yeme, içme ve cinsel ilişkiden uzak durmaktır. Ramazan ayında oruç tutmak farzdır. Sahur yapmak ve iftarı vaktinde açmak sünnettir. Namaz sekmesinden imsak ve akşam vakitlerini görebilirsiniz.`,rel:['sartlar','mubarek geceler']},
+ {id:'dua',t:'Dua nasıl edilir?',k:['dua nasil','dua adabi','dua etmek','duanin kabul','dua kabul','kabul vakti','dua'],
+  a:`Dua adabı: Allah'a hamd ve Peygamberimize salavatla başlamak, mümkünse kıbleye dönüp ellerini açmak, ihlasla ve kalben ümitle istemek, ısrarla ve acele etmeden dua etmek, duayı hamd-salavat ve "Âmin" ile bitirmektir.\n\nDuanın kabule yakın olduğu zamanlar olarak rivayet edilenler: secde hâli, ezan ile kamet arası, gecenin son üçte biri, Cuma günü belirli bir saat.`,rel:['salavat','cuma']},
+ {id:'rabbena',t:'Rabbena atina',k:['rabbena atina','rabbena atina fid dunya','dunya ve ahiret duasi','hasene duasi'],
+  a:`"Rabbenâ âtinâ fid-dünyâ haseneten ve fil-âhireti haseneten ve kınâ azâben-nâr": "Rabbimiz, bize dünyada da iyilik ver, ahirette de iyilik ver, bizi ateş azabından koru." Bakara Suresi 201. ayettir; Peygamberimizin en çok yaptığı dualardandır (Buhârî, Müslim).`,rel:['dua']},
+ {id:'afuvv',t:'Allahümme inneke afüvvün duası',k:['afuvv','afuvvun','kadir gecesi duasi','affetmeyi seversin','allahumme inneke'],
+  a:`"Allâhümme inneke afüvvün tühibbül afve fa'fü annî": "Allah'ım, Sen affedicisin, affetmeyi seversin; beni de affet." Hz. Âişe'ye Kadir gecesinde okuması için öğretilen duadır (Tirmizî, İbn Mâce).`,rel:['mubarek geceler']},
+ {id:'mukallibel',t:'Yâ Mukallibel kulûb',k:['mukallibel','mukallibel kulub','kalbimi sabit','kalpleri ceviren','iman uzere sabit'],
+  a:`"Yâ mukallibel kulûbi sebbit kalbî alâ dînik": "Ey kalpleri çeviren Allah'ım, kalbimi dinin üzere sabit kıl." Peygamberimizin çok okuduğu dualardandır (Tirmizî).`,rel:['dua']},
+ {id:'yahayyu',t:'Yâ Hayyu Yâ Kayyum',k:['ya hayyu','hayyu','kayyum','ya hayyu ya kayyum'],
+  a:`"Yâ Hayyü yâ Kayyûm, bi rahmetikeestegîs": "Ey Hayy ve Kayyum olan Allah'ım, rahmetinle yardım dilerim." Sıkıntı anında Peygamberimizin okuduğu rivayet edilir (Tirmizî). Hayy: ebedî diri; Kayyum: her şeyi ayakta tutan demektir.`,rel:['esmaul husna']},
+ {id:'rabbi zidni',t:'Rabbi zidni ilma',k:['rabbi zidni','zidni ilma','ilim duasi','ilmimi artir'],
+  a:`"Rabbi zidnî ilmâ": "Rabbim, ilmimi artır." Tâhâ Suresi 114. ayettir. Öğrenciler ve ilim talep edenler için güzel bir duadır.`,rel:['dua']},
+ {id:'esmaul husna',t:'Esmaül Hüsna',k:['esmaul husna','esma','allahin isimleri','99 isim','rahman','rahim','er rahman'],
+  a:`Esmaül Hüsna, Allah'ın 99 güzel ismidir. Hadiste "Allah'ın doksan dokuz ismi vardır; onları ezberleyip sayan (ihsâ eden) cennete girer" buyrulur (Buhârî, Müslim).\n\nEr-Rahmân: dünyada tüm yaratılmışlara merhamet eden. Er-Rahîm: ahirette müminlere özel merhamet eden. Es-Selâm: kusurdan uzak ve selamet veren. El-Gaffâr: çokça bağışlayan.`,rel:['yahayyu']},
+ {id:'mubarek geceler',t:'Mübarek geceler ve Kadir Gecesi',k:['kandil','mubarek geceler','kadir gecesi','regaip','berat','mirac','mevlid kandili','kandil geceleri'],
+  a:`Mübarek geceler: Regaip, Miraç, Berat, Kadir ve Mevlid kandilleridir. Tarihleri Hicri takvime göre her yıl değişir; güncel tarihler için Diyanet takvimine bakabilirsiniz.\n\nKadir Gecesi Ramazan'ın son on gününün tek gecelerinde aranır (Buhârî). Bu gece "Allâhümme inneke afüvvün..." duası öğretilmiştir.`,rel:['afuvv','hicri']},
+ {id:'hicri',t:'Hicri takvim',k:['hicri','hicri takvim','hicri ay','muharrem','recep','saban','zilhicce','aylar','kameri'],
+  a:`Hicri takvim, Peygamberimizin Mekke'den Medine'ye hicretini (M.S. 622) başlangıç alan ay yılı takvimidir. Bir yıl 354 veya 355 gündür.\n\nAylar: Muharrem, Safer, Rebiülevvel, Rebiülahir, Cemaziyelevvel, Cemaziyelahir, Recep, Şaban, Ramazan, Şevval, Zilkade, Zilhicce. Bugünün Hicri tarihini Kayıt sekmesinin altında görebilirsiniz.`,rel:['mubarek geceler']},
+ {id:'kuran',t:'Kur\'an-ı Kerim',k:['kuran','kuran i kerim','hatim','cuz','sure sayisi','ilk inen','mushaf','kuran okumak'],
+  a:`Kur'an-ı Kerim 114 sure ve 30 cüzden oluşur. İlk sure Fâtiha, son sure Nâs'tır. İlk inen ayetler Alak Suresi'nin ilk beş ayetidir ("İkra" - Oku). Her gün birkaç sayfa da olsa düzenli okumak güzel bir alışkanlıktır.`,rel:['fatiha']},
+ {id:'sikinti',t:'Üzüntü, kaygı ve sıkıntı',k:['uzgun','uzuntu','kaygi','stres','sikinti','huzur','mutsuz','kederli','bunalim','endise','korku'],
+  a:`Zor zamanlarda şu zikir ve dualar teselli verir: "Allâhümme innî e'ûzü bike minel hemmi vel hazen" (Allah'ım, tasa ve hüzünden Sana sığınırım; Buhârî), "Hasbünallâhü ve ni'mel vekîl", "Lâ havle ve lâ kuvvete illâ billâh" ve Yâ Hayyü yâ Kayyûm.\n\nZikir ve dua manevi bir destektir; yine de ağır ve uzun süren sıkıntılarda bir sağlık uzmanından ve sevdiklerinizden destek almaktan çekinmeyin.`,rel:['la havle','hasbunallah','yahayyu']},
+ {id:'sayac nasil',t:'Uygulama kullanımı',k:['nasil kullanilir','nasil kullanirim','uygulama nasil','ozellikler','yardim','neler yapabilirsin','ne yapabilirsin','kullanim'],
+  a:`Mutluluk Zikir'de neler yapabilirsiniz:\n• Zikir sekmesinde dokunarak sayın; her zikrin sayacı ve hedefi saklanır.\n• Liste: zikir seçin, arayın, kendi zikrinizi ekleyin.\n• Namaz: Diyanet yöntemine göre vakitler ve geri sayım.\n• Kayıt: günlük/haftalık/aylık toplamlar, seri, rekorlar ve takvim.\n• Rekor veya hedefte konfeti ve havai fişek patlar 🎆\n• Ayar: ses, günlük hedef, yapay zekâ modu ve GitHub güncelleme.\n\nBana "bugün kaç zikir çektim", "Sübhanallah'a geç", "hedefi 100 yap" gibi şeyler de yazabilirsiniz.`,rel:[]},
+ {id:'tesbih alet',t:'Tesbih ile sayma',k:['tesbih alet','tesbih caiz','parmakla sayma','sayac kullanmak','tesbih ile','tesbihin tarihi'],
+  a:`Zikir sayısını takip etmek için parmak, tesbih veya sayaç kullanılabilir. Peygamberimizin tesbihi parmaklarıyla saydığı rivayet edilir (Ebû Dâvûd, Tirmizî); sayma araçlarının kullanılmasında sakınca görülmemiştir.`,rel:['tesbihat']},
+ {id:'fetva',t:'Dini hüküm soruları',k:['caiz mi','gunah mi','haram mi','helal mi','fetva','hukmu','farz mi','sunnet mi','mekruh','din hukmu','alo 190'],lo:true,
+  a:`Bu tür hüküm soruları kişisel durumunuza göre değişebildiği için kesin cevap vermem doğru olmaz. Güvenilir kaynaklar: Diyanet İşleri Başkanlığı Alo 190 Dini Bilgiler Hattı, il/ilçe müftülükleri ve Diyanet İlmihali. Mezhepler arasında farklı görüşler olabileceğini de unutmayın.`,rel:[]}
+];
+KB.forEach(e=>{e.nk=e.k.map(norm).filter(Boolean);e.nt=norm(e.t);});
+
+function scoreEntry(e,qn,tokens){
+  let s=0;
+  for(const k of e.nk){
+    if(k.includes(' ')){if(qn.includes(k))s+=3+k.split(' ').length;}
+    else if(tokens.includes(k))s+=3;
+    else if(k.length>=5&&tokens.some(t=>t.length>=4&&(t.startsWith(k.slice(0,Math.max(4,k.length-2)))||k.startsWith(t.slice(0,Math.max(4,t.length-2))))))s+=2;
+  }
+  return e.lo?s*.6:s;
+}
+function kbSearch(q){
+  const qn=norm(q),tokens=qn.split(' ').filter(t=>t&&!STOP.has(t));
+  const list=KB.map(e=>({e,s:scoreEntry(e,qn,tokens)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s);
+  return list;
+}
+function pickSection(e,qn){
+  if(/fazilet|sevap|fayda|kazandir|ne olur|mukafat/.test(qn)&&e.f)return e.f;
+  if(/kac|kere|adet|sayi|defa|kez/.test(qn)&&e.n)return e.n;
+  if(/nasil|okunus|oku|okunur/.test(qn)&&e.h)return e.h;
+  return e.a;
+}
+
+let chatHist=[],lastTopic=null,chatStarted=false;
+function updateAIModeNote(){
+  const p=prefs.provider;
+  $('ai-mode-note').textContent=p==='offline'||!prefs.key?'Dahili bilgi tabanı • Çevrimdışı çalışır':`Çevrimiçi: ${p==='gemini'?'Gemini':'Claude'} • Hata olursa dahili bilgi tabanı`;
+}
+function initAI(){
+  if(chatStarted)return;chatStarted=true;
+  const fri=new Date().getDay()===5;
+  addAIMessage(`Selamün aleyküm! Ben Mutlu Zikir Asistanıyım 🌙\nZikir, namaz, dua ve temel dini bilgiler hakkında sorularınızı yanıtlayabilirim; ayrıca sayaç ve kayıtlarınızla ilgili de yardımcı olurum.${fri?'\n\nHayırlı Cumalar! 🤲':''}`,'bot',['Bugün kaç zikir çektim?','Bana zikir öner','Tesbihat nasıl yapılır?','Seyyidül istiğfar nedir?','Sıradaki namaz vakti ne zaman?','Rekorum nedir?']);
+}
+function fmtMsg(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');}
+function addAIMessage(text,type,chips){
+  const cont=$('ai-messages');
+  const div=document.createElement('div');div.className='ai-msg '+type;
+  if(type==='bot')div.innerHTML=fmtMsg(text);else div.textContent=text;
+  cont.appendChild(div);
+  if(chips&&chips.length){
+    const c=document.createElement('div');c.className='ai-chips';
+    chips.forEach(t=>{const b=document.createElement('button');b.className='chip';b.textContent=t;b.onclick=()=>{$('ai-input').value=t;sendAI();};c.appendChild(b);});
+    cont.appendChild(c);
+  }
+  cont.scrollTop=cont.scrollHeight;
+  return div;
+}
+function showTyping(){const d=document.createElement('div');d.className='ai-msg bot typing';d.innerHTML='<span></span><span></span><span></span>';$('ai-messages').appendChild(d);$('ai-messages').scrollTop=1e9;return d;}
+
+function appContext(){
+  const nx=nextPrayer();const td=log[dayKey()];
+  const lines=[
+    `Tarih: ${new Date().toLocaleDateString('tr-TR',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}, saat ${new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})}`,
+    `Seçili zikir: ${currentZikir?currentZikir.tr+' ('+currentZikir.meaning+')':'-'}; sayaç ${count}/${target||'sınırsız'}`,
+    `Bugün toplam: ${todayTotal()}; bu hafta: ${weekTotal()}; bu ay: ${monthTotal()}; tüm zamanlar: ${allTotal()}`,
+    `Seri: ${currentStreak()} gün; en iyi gün: ${bestDayCalc().n}; günlük hedef: ${prefs.goal||'yok'}`
+  ];
+  if(td&&td.t)lines.push('Bugünkü dağılım: '+Object.entries(td.z).map(([id,n])=>zName(+id)+' '+n).join(', '));
+  if(nx)lines.push(`Sıradaki vakit: ${nx.tomorrow?'yarın ':''}${nx.name} ${nx.time}`);
+  return lines.join('\n');
+}
+
+const SYS_PROMPT=`Sen "Mutlu Zikir" uygulamasının Türkçe konuşan, sıcak ve saygılı asistanısın. Zikir, tesbihat, dua, namaz, abdest, temel ilmihal ve İslami genel kültür konularında yardım edersin.
+Kurallar:
+- Ana kaynağın Ehl-i sünnet çizgisi ve Diyanet İşleri Başkanlığı uygulamasıdır (Hanefî mezhebi esas); mezhepler arası farklılık varsa kısaca belirt.
+- Ayet, hadis veya kaynak uydurma. Emin olmadığın alıntıyı verme; "rivayet edilir" de ve kaynağı biliyorsan (Buhârî, Müslim, Tirmizî vb.) belirt, bilmiyorsan kaynak yazma.
+- Fıkhî hüküm (caiz mi, günah mı, kaza/keffaret, miras, boşanma vb.) isteyen kişisel sorularda genel bilgiyi ver, kesin fetva verme; Diyanet Alo 190 Dini Bilgiler Hattı'na veya müftülüğe yönlendir.
+- Arapça metinleri uydurma; emin değilsen Türkçe okunuşu ve anlamı ver.
+- Kısa ve net yaz (en çok 150-200 kelime); gerekirse madde işareti kullan. Ağır üzüntü/kriz belirtisinde şefkatle dinle ve profesyonel destek almayı nazikçe öner.
+- Kullanıcı yargılanmaz; abartılı fazilet vaadinde bulunma.
+- Aşağıdaki "UYGULAMA DURUMU" kullanıcının sayaç ve kayıt verileridir; kişiselleştirme için kullan, gerekmedikçe tekrarlama.`;
+
+async function askOnline(q,kbNote){
+  const p=prefs;
+  const sys=SYS_PROMPT+'\n\nUYGULAMA DURUMU:\n'+appContext()+(kbNote?'\n\nDOĞRULANMIŞ BİLGİ TABANI NOTU:\n'+kbNote:'');
+  // geçmişi sırayla ve ardışık aynı rol olmadan hazırla
+  const msgs=[];
+  chatHist.slice(-10).forEach(m=>{if(msgs.length&&msgs[msgs.length-1].role===m.role)msgs[msgs.length-1].text+='\n'+m.text;else msgs.push({role:m.role,text:m.text});});
+  while(msgs.length&&msgs[0].role!=='user')msgs.shift();
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),25000);
+  try{
+    if(p.provider==='gemini'){
+      const model=p.model||'gemini-flash-latest';
+      const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{
+        method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':p.key},
+        body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:msgs.map(m=>({role:m.role==='user'?'user':'model',parts:[{text:m.text}]})),generationConfig:{temperature:.5,maxOutputTokens:900}})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||('HTTP '+r.status));
+      const t=d.candidates&&d.candidates[0]&&d.candidates[0].content&&d.candidates[0].content.parts.map(x=>x.text||'').join('');
+      if(!t)throw new Error('Boş yanıt');return t.trim();
+    }
+    if(p.provider==='claude'){
+      const model=p.model||'claude-haiku-5-5';
+      const r=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':p.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model,max_tokens:900,system:sys,messages:msgs.map(m=>({role:m.role==='user'?'user':'assistant',content:m.text}))})});
+      const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||('HTTP '+r.status));
+      const t=d.content&&d.content.filter(x=>x.type==='text').map(x=>x.text).join('');
+      if(!t)throw new Error('Boş yanıt');return t.trim();
+    }
+    throw new Error('Mod kapalı');
+  } finally {clearTimeout(to);}
+}
+
+function findZikirInText(qn){
+  let best=null,bl=0;
+  for(const z of zikirs){const n=norm(z.tr.replace(/\(.*?\)/g,'').trim());if(n.length>=5&&qn.includes(n)&&n.length>bl){best=z;bl=n.length;}}
+  return best;
+}
+function statsText(){
+  const bd=bestDayCalc(),t=todayTotal(),td=log[dayKey()];
+  let s=`📊 Özet\n• Bugün: ${fmtN(t)}\n• Bu hafta: ${fmtN(weekTotal())}\n• Bu ay: ${fmtN(monthTotal())}\n• Toplam: ${fmtN(allTotal())}\n• Seri: ${currentStreak()} gün (en uzun: ${Math.max(bestStreakCalc(),currentStreak())})\n• En iyi gün: ${fmtN(bd.n)}${bd.d?' ('+bd.d.split('-').reverse().join('.')+')':''}`;
+  if(td&&t)s+='\n\nBugün en çok: '+Object.entries(td.z).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,n])=>zName(+id)+' '+fmtN(n)).join(', ');
+  return s;
+}
+function suggestText(){
+  const h=new Date().getHours(),fri=new Date().getDay()===5;
+  let s,chips;
+  if(fri){s=`Bugün Cuma 🤲 Salavatı çoğaltmak tavsiye edilir. Öneri: Allahümme salli ala Muhammed (100), Estağfirullah (100), ardından Kehf Suresi.`;chips=['Allahümme salli ala Muhammed zikrine geç','Estağfirullah zikrine geç'];}
+  else if(h>=4&&h<11){s=`Günaydın ☀️ Sabah için öneri: Sübhanallahi ve bihamdihi (100), Estağfirullah (100) ve Ayetel Kürsi.`;chips=['Sübhanallahi ve bihamdihi zikrine geç','Estağfirullah zikrine geç'];}
+  else if(h>=11&&h<17){s=`Gün içi için öneri: La ilahe illallah (100) ve salavat (100). Kısa molalarda çok iyi gider.`;chips=['La ilahe illallah zikrine geç','Allahümme salli ala Muhammed zikrine geç'];}
+  else if(h>=17&&h<22){s=`Akşam için öneri: Sübhanallahi ve bihamdihi (100), Estağfirullah (100) ve Seyyidül istiğfar.`;chips=['Sübhanallahi ve bihamdihi zikrine geç','Seyyidül istiğfar nedir?'];}
+  else{s=`Gece için öneri: Yatmadan önce Hz. Fatıma tesbihi (33 Sübhanallah, 33 Elhamdülillah, 34 Allahu Ekber), Ayetel Kürsi ve Muavvizeteyn.`;chips=['Sübhanallah zikrine geç','Uyku öncesi zikirler'];}
+  return {text:s,chips};
+}
+
+function localIntent(q,qn){
+  const has=re=>re.test(qn);
+  // zikir değiştir
+  if(has(/\b(gec|ac|sec|baslat|cekelim|cekecegim|cekiyorum|okuyalim|zikrine|zikrini)\b/)){
+    const z=findZikirInText(qn);
+    if(z){selectZikir(z);return {text:`${z.tr} zikrine geçtim. Hedef: ${target||'sınırsız'}. Kolay gelsin! 📿`};}
+  }
+  // hedef
+  if(has(/\bhedef/)){
+    if(has(/sinirsiz/)){setTarget(0);return {text:'Hedefi sınırsız yaptım.'};}
+    const m=qn.match(/hedef\w*\D{0,14}(\d{1,5})/)||qn.match(/(\d{1,5})\D{0,10}hedef/);
+    if(m&&+m[1]>0&&+m[1]<=100000){setTarget(+m[1]);return {text:`${currentZikir.tr} için hedefi ${m[1]} yaptım.`};}
+  }
+  if(has(/(kac|ne kadar|kac tane).*(zikir|cektim|cektik|okudum)|(bugun|bugunku).*(zikir|cektim|toplam|sayi)|toplam zikir/)&&!has(/hafta|ay |aylik|haftalik/)){
+    const t=todayTotal(),td=log[dayKey()];
+    if(!t)return {text:'Bugün henüz zikir kaydınız yok. Bismillah deyip başlayalım mı? 📿',chips:['Bana zikir öner']};
+    return {text:`Bugün toplam ${fmtN(t)} zikir çektiniz. ${prevBestDay?`En iyi gününüz ${fmtN(Math.max(prevBestDay,t))}.`:''}\n`+(td?Object.entries(td.z).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([id,n])=>`• ${zName(+id)}: ${fmtN(n)}`).join('\n'):''),chips:['Özetimi göster','Rekorum nedir?']};
+  }
+  if(has(/hafta/)&&has(/zikir|cektim|toplam|kac/))return {text:`Bu hafta (Pazartesi'den beri) ${fmtN(weekTotal())} zikir çektiniz.`};
+  if(has(/\b(bu ay|aylik)\b/)&&has(/zikir|cektim|toplam|kac/))return {text:`Bu ay ${fmtN(monthTotal())} zikir çektiniz.`};
+  if(has(/rekor/)){const bd=bestDayCalc();return {text:bd.n?`🏆 En iyi gününüz: ${fmtN(bd.n)} zikir (${bd.d.split('-').reverse().join('.')}).\nEn uzun seriniz: ${Math.max(bestStreakCalc(),currentStreak())} gün; şu anki seri: ${currentStreak()} gün.\nTek seferlik rekorlar: `+(Object.entries(rec.bestSession).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([id,n])=>`${zName(+id)} ${n}`).join(', ')||'-'):'Henüz rekor kaydı yok; ilk rekorunuzu kırmaya hazır mısınız? 🎆'};}
+  if(has(/\b(seri|streak|ust uste)\b/))return {text:`Şu anki seriniz ${currentStreak()} gün; en uzun seriniz ${Math.max(bestStreakCalc(),currentStreak())} gün.`};
+  if(has(/ozet|istatistik|durumum|ilerleme|toplam kac/))return {text:statsText()};
+  if(has(/\b(oner|oneri|tavsiye)\b|ne cekeyim|hangi zikri|ne okuyayim|ne okuyalim/))return suggestText();
+  if(has(/(namaz|ezan|vakit|imsak|ogle|ikindi|aksam|yatsi|gunes)/)&&has(/saat|kacta|ne zaman|kalan|kaldi|siradaki|sonraki|vaktine|vakti ne/)&&!has(/rekat|nasil|sunnet|farz/)){
+    const nx=nextPrayer();
+    if(!nx)return {text:'Vakitler henüz yüklenmedi. Namaz sekmesini açıp şehir seçebilirsiniz.'};
+    const diff=nx.date-new Date(),h=Math.floor(diff/3600000),m=Math.floor(diff%3600000/60000);
+    const all=prayerList().map(p=>`${p.name} ${p.time}`).join(' • ');
+    return {text:`Sıradaki vakit: ${nx.tomorrow?'yarın ':''}${nx.name} (${nx.time}). Kalan süre: ${h} saat ${m} dakika.\n${all}`};
+  }
+  if(has(/hicri/)&&has(/tarih|bugun|kacinci|gun/)){const el=$('hijri-date').textContent;if(el)return {text:`Bugünün Hicri tarihi: ${el}`};}
+  if(has(/guncelle|surum|versiyon|github/))return {text:`Çalışan sürüm: v${APP_VERSION}. Depo: github.com/${GH.owner}/${GH.repo}. Otomatik güncelleme ${prefs.auto==='on'?'açık':'kapalı'}. Ayar sekmesinden "Güncellemeyi şimdi denetle" ile kontrol edebilirsiniz.`};
+  if(has(/veri|kayit|yedek|silinir|kaybol|sifirlan/)&&has(/nerede|saklan|kaybol|silin|yedek|sifirlan|nasil/))return {text:`Zikir kayıtlarınız (günlük toplamlar, rekorlar, sayaçlar) cihazınızın tarayıcı depolamasına kaydedilir ve ayrıca IndexedDB'ye yedeklenir. Sayacı sıfırlamak günlük kayıtları silmez. Ayar sekmesinden JSON olarak yedek alıp geri yükleyebilirsiniz.`};
+  if(has(/^(selam|merhaba|selamun aleykum|selamun aleyküm|sa|iyi gunler|gunaydin|iyi aksamlar|hayirli)/))return {text:`Aleyküm selam! Hoş geldiniz 🌙 Size nasıl yardımcı olabilirim?`,chips:['Bana zikir öner','Bugün kaç zikir çektim?']};
+  if(has(/tesekkur|sag ol|eyvallah|allah razi|saol/))return {text:`Rica ederim, Allah razı olsun. Kolay gelsin 🤲`};
+  if(has(/sen kimsin|adin ne|kimsin|yapay zeka misin/))return {text:`Ben Mutlu Zikir Asistanıyım: zikir, dua ve temel ilmihal bilgisiyle sayaç ve kayıtlarınıza yardım ederim. ${prefs.provider!=='offline'&&prefs.key?'Şu an çevrimiçi yapay zekâ modundayım.':'Şu an dahili bilgi tabanıyla çalışıyorum; Ayar sekmesinden Gemini veya Claude anahtarı ekleyerek daha geniş sohbet edebilirim.'}`};
+  return null;
+}
+
+async function sendAI(){
+  const input=$('ai-input'),text=input.value.trim();if(!text)return;
+  input.value='';
+  addAIMessage(text,'user');chatHist.push({role:'user',text});
+  const qn=norm(text);
+  const typing=showTyping();
+  await new Promise(r=>setTimeout(r,250));
+  let reply=null,chips=null,fromLocal=false;
+  // 1) uygulama içi niyetler (anında ve kesin)
+  const li=localIntent(text,qn);
+  if(li){reply=li.text;chips=li.chips;fromLocal=true;}
+  // takip soruları
+  const followUp=!li&&lastTopic&&/^(devam|daha fazla|detay|peki|biraz daha|anlat|ya sonra|baska|devamini)/.test(qn)&&qn.split(' ').length<=4;
+  const hits=li?[]:kbSearch(text);
+  const top=hits[0];
+  if(!reply&&followUp){const e=KB.find(x=>x.id===lastTopic);if(e)reply=e.m||'Bu konuda ekleyebileceğim başka bir şey yok; ilgili konulardan birini seçebilirsiniz.';chips=e?relChips(e):null;}
+  // 2) çevrimiçi yapay zekâ
+  if(!reply&&prefs.provider!=='offline'&&prefs.key&&navigator.onLine){
+    try{
+      const note=top&&top.s>=4?pickSection(top.e,qn):'';
+      reply=await askOnline(text,note);
+      if(top&&top.s>=4)lastTopic=top.e.id;
+      chips=top&&top.s>=4?relChips(top.e):null;
+    }catch(err){reply=null;showToast('Çevrimiçi yapay zekâ yanıt vermedi, dahili bilgi tabanı kullanılıyor.');}
+  }
+  // 3) dahili bilgi tabanı
+  if(!reply){
+    if(top&&top.s>=3){
+      const e=top.e;lastTopic=e.id;reply=pickSection(e,qn);
+      if(reply===e.a&&e.m&&hits.length&&top.s>=6&&/detay|ayrinti|daha fazla|genis/.test(qn))reply+='\n\n'+e.m;
+      chips=relChips(e);
+    } else {
+      const sug=hits.slice(0,3).map(h=>h.e.t);
+      reply=sug.length?`Tam emin olamadım. Şunlardan birini mi demek istediniz?`:`Bu konuda dahili bilgi tabanımda yeterli bilgi bulamadım. Zikirler, dualar, namaz, abdest, tesbihat, Hicri takvim ve kayıtlarınız hakkında soru sorabilirsiniz. Daha geniş sohbet için Ayar sekmesinden Gemini veya Claude anahtarı ekleyebilirsiniz. Kesin dini hükümler için Diyanet Alo 190'a danışın.`;
+      chips=sug.length?sug:['Zikir nedir?','Tesbihat nasıl yapılır?','Bugün kaç zikir çektim?'];
+    }
+  }
+  typing.remove();
+  addAIMessage(reply,'bot',chips);
+  chatHist.push({role:'assistant',text:reply});
+  if(chatHist.length>30)chatHist=chatHist.slice(-30);
+}
+function relChips(e){
+  const out=[];
+  if(e.f)out.push(e.t+' fazileti');
+  if(e.n&&!e.f)out.push(e.t+' kaç kez okunur?');
+  (e.rel||[]).forEach(id=>{const r=KB.find(x=>x.id===id);if(r)out.push(r.t);});
+  if(e.m)out.push('Daha fazla');
+  return out.slice(0,4);
+}
+
+// Başlat
+init();
+</script>
+</body>
+</html>
